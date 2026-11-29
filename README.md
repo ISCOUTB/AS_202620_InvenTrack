@@ -96,6 +96,7 @@ Para el cliente autenticado, desde `frontend/` ejecutar `flutter run --dart-defi
 | [C4 — Nivel 1 (Contexto)](docs/c4/context.md) | Diagrama de contexto: actores, sistema y sistema externo |
 | [C4 — Nivel 2 (Contenedores)](docs/c4/containers.md) | Diagrama de contenedores, evolución post-reto y aislamiento en memoria |
 | [C4 — Nivel 3 (Componentes)](docs/c4/components.md) | Componentes reales del API Backend y dependencias entre módulos |
+| [C4 actual (reconstruido del código)](c4-actual/README.md) | Contexto, contenedores, componentes, despliegue y flujos vigentes del código |
 | [Mapa de contextos](docs/context-map.md) | Límites de dominio y relaciones tipificadas entre contextos |
 | [Propiedad de datos](docs/propiedad-datos.md) | Dueño único por entidad, lectores y canales de consulta |
 | [Auditoría de modularidad](docs/auditoria-modularidad.md) | Análisis de acoplamientos y corrección de violaciones entre módulos |
@@ -109,6 +110,7 @@ Para el cliente autenticado, desde `frontend/` ejecutar `flutter run --dart-defi
 | [ADR-0006](docs/adr/0006-desplegar-en-dokploy-institucional.md) | Despliegue en Dokploy institucional (Aceptado) |
 | [ADR-0007](docs/adr/0007-exponer-p95-de-latencia-en-metricas.md) | Exposición del p95 de latencia en métricas HTTP (Aceptado) |
 | [ADR-0008](docs/adr/0008-no-incorporar-componente-generativo.md) | No incorporar un componente generativo al MVP (Aceptado) |
+| [ADR-0009](docs/adr/0009-consolidacion-inmutabilidad-adrs-previos.md) | Consolidación e inmutabilidad de ADRs previos (Aceptado) |
 | [ADR-0010](docs/adr/0010-decision-extraccion-microservicios.md) | No extraer inventario a un microservicio en el MVP (Aceptado) |
 | [ADR-0011](docs/adr/0011-idempotencia-y-sagas-en-movimientos.md) | Idempotencia de movimientos y no uso de Saga en el MVP (Aceptado) |
 | [ADR-0012](docs/adr/0012-mantener-repositorios-en-memoria-en-el-mvp.md) | Mantener repositorios en memoria en el MVP y ruta de evolución de persistencia (Aceptado) |
@@ -123,10 +125,13 @@ Para el cliente autenticado, desde `frontend/` ejecutar `flutter run --dart-defi
 | [ADR-0021](docs/adr/0021-serializar-escrituras-sqlite.md) | Serialización de escrituras SQLite (Aceptado) |
 | [ADR-0022](docs/adr/0022-entregar-alertas-de-stock-desde-sqlite.md) | Entrega de alertas de stock desde SQLite (Aceptado) |
 | [ADR-0023](docs/adr/0023-administrar-identidades-desde-flutter.md) | Administración de identidades desde Flutter (Aceptado) |
+| [ADR-0024](docs/adr/0024-usar-solo-dokploy-institucional.md) | Usar el servidor institucional Dokploy como único destino de despliegue (Aceptado) |
+| [ADR-0025](docs/adr/0025-limitar-el-broker-simulado-a-la-demostracion.md) | Limitar el broker simulado a la demostración en memoria (Aceptado) |
 | [Evidencia S12 de CI y despliegue](docs/evidencia-despliegue-s12.md) | Run público, Quality Gate y estado verificable de los despliegues |
+| [Evidencia S12 de mensajería](docs/evidencia-mensajeria-s12.md) | Contrato, duplicados, reintentos, DLQ y trazabilidad del simulador |
+| [Evidencia S13 de seguridad](docs/evidencia-seguridad-s13.md) | Amenazas STRIDE, controles, superficie y análisis de dependencias |
 | [Evidencia de prueba contractual](docs/evidencia-prueba-contrato.md) | Reproducción del fallo ante un cambio incompatible y recuperación de la prueba |
-| [Verificación posterior a S15](docs/verificacion-final.md) | Escenarios 2026-11-19, restauración, CI y disponibilidad pública |
-| [Verificación técnica](docs/verificacion-final.md) | Conciliación de cierre, concurrencia, despliegue y recuperación verificada |
+| [Verificación técnica final](docs/verificacion-final.md) | Conciliación de cierre, concurrencia, despliegue, CI y recuperación verificada |
 | [Despliegue y costos](docs/despliegue-y-costos.md) | URL pública, Compose institucional, observabilidad, secretos y estimación mensual |
 | [Medición Reto Corte 1](docs/retos/corte-1-medicion.md) | Diagnóstico, pruebas de concurrencia, degradación controlada y comando de reproducción |
 | [Reporte Experimento Corte 2](docs/retos/corte-2-experimento.md) | Hipótesis, montaje, variables y resultados del experimento de concurrencia de inventario (S10) |
@@ -243,6 +248,7 @@ La comparación entre arquitectura por capas, hexagonal y monolito modular está
 - **[Nivel 1 — Contexto](docs/c4/context.md):** actores del sistema, InvenTrack, y el servicio de notificaciones.
 - **[Nivel 2 — Contenedores](docs/c4/containers.md):** desglose de contenedores ejecutables (Frontend Web/Móvil, API Backend FastAPI, Base de Datos y Servicio de Notificaciones).
 - **[Nivel 3 — Componentes](docs/c4/components.md):** componentes implementados de `productos` e `inventario` dentro del API Backend.
+- **[C4 actual (reconstruido del código)](c4-actual/README.md):** vistas de contexto, contenedores, componentes, despliegue y flujos dinámicos del código vigente.
 - **[Mapa de contextos](docs/context-map.md):** relaciones cliente-proveedor, capa anticorrupción y propiedad de datos.
 - **[Árbol de utilidad](docs/utility-tree.md):** priorización de los escenarios de calidad por impacto de negocio y riesgo técnico.
 
@@ -281,6 +287,7 @@ Las decisiones arquitectónicas se documentan como archivos individuales en [`do
 - ADR-0023 reemplaza la restricción de ADR-0019 que reservaba la administración de identidades a la consola. La primera credencial administrativa se emite por CLI. Con ella, el administrador puede gestionar otras cuentas desde Flutter. [ADR-0023](docs/adr/0023-administrar-identidades-desde-flutter.md).
 
 - [ADR-0024](docs/adr/0024-usar-solo-dokploy-institucional.md) establece Dokploy como único destino del despliegue.
+- [ADR-0025](docs/adr/0025-limitar-el-broker-simulado-a-la-demostracion.md) limita el broker simulado a la demostración en memoria y conserva la auditoría transaccional y la cola SMTP en SQLite.
 
 ## Despliegue en iscoutb.dev
 
@@ -340,6 +347,14 @@ la respuesta están en [`evidencia-seguridad-s13.md`](docs/evidencia-seguridad-s
 Dockerfile                       # Imagen reproducible de producción (no-root user)
 deploy/
 └── compose.lab.yaml             # Compose para el servidor Dokploy institucional
+infra/                           # Prototipo histórico Terraform (Azure, descartado por C5)
+c4-actual/                       # Modelo C4 vigente reconstruido desde el código
+├── README.md
+├── 01-contexto.md
+├── 02-contenedores.md
+├── 03-componentes.md
+├── 04-despliegue.md
+└── 05-flujos.md
 docs/
 ├── arc42/
 │   ├── arc42-template-EN.md     # Narrativa completa arc42
@@ -361,20 +376,25 @@ docs/
 │   ├── 0020-persistir-inventario-y-auditoria-en-sqlite.md
 │   ├── 0021-serializar-escrituras-sqlite.md
 │   ├── 0022-entregar-alertas-de-stock-desde-sqlite.md
-│   └── 0023-administrar-identidades-desde-flutter.md
+│   ├── 0023-administrar-identidades-desde-flutter.md
+│   ├── 0024-usar-solo-dokploy-institucional.md
+│   └── 0025-limitar-el-broker-simulado-a-la-demostracion.md
+├── evidencia-despliegue-s12.md   # Evidencia S12 de CI, Quality Gate y despliegue
+├── evidencia-ia-corte-s6.md      # Evidencia S6 de integración real y defecto controlado
+├── evidencia-ia-corte-s9.md      # Evidencia S9 de latencia p95 y defecto controlado
 ├── evidencia-prueba-contrato.md  # Reproducción del fallo de compatibilidad OpenAPI
 ├── evidencia-mensajeria-s12.md   # Evidencia reproducible del taller de mensajería
 ├── evidencia-seguridad-s13.md    # Amenazas, controles y exposición en producción
-├── verificacion-final.md         # Verificación posterior a S15
+├── verificacion-final.md         # Verificación técnica final (S15–S16)
 ├── retos/
 │   ├── corte-1-medicion.md      # Diagnóstico y medición del Reto de Concurrencia
-│   └── corte-2-experimento.md   # Experimento de concurrencia de inventario
+│   ├── corte-2-experimento.md   # Experimento de concurrencia de inventario
+│   └── fallos-distribuidos-s11.md # Análisis de fallos parciales (S11)
 ├── ficha_problema.md            # Planteamiento del problema
 ├── aspectos.md                  # Matriz de trazabilidad navegable de 8 columnas
 ├── matriz-comparativa-estilos.md # Comparativa de estilos arquitectónicos
 ├── utility-tree.md              # Árbol de utilidad
-├── ia.md                        # Registro de uso de IA en el proyecto
-└── auditoria-modularidad.md     # Documento de revisión modular y corrección de violaciones
+└── ia.md                        # Registro de uso de IA en el proyecto
 contracts/
 ├── openapi/v1.json              # Contrato versionado de la API HTTP
 └── events/
@@ -385,35 +405,45 @@ scripts/
 └── verificar_trazabilidad.py    # Valida enlaces y matriz de arquitectura
 app/                             # Aplicación FastAPI Monolito Modular
 ├── main.py                      # Composición, métricas p95 y rutas principales
-├── shared/                      # Dominio compartido y utilidades
+├── shared/                      # Núcleo SQLite, transacción, actor y respaldo
 ├── productos/                   # Módulo de productos
-├── inventario/                  # Módulo de inventario (Concurrencia por SKU)
+├── inventario/                  # Módulo de inventario (concurrencia por SKU y cierres)
 ├── proveedores/                 # Módulo de proveedores
 ├── usuarios/                    # Módulo de usuarios
 ├── alertas/                     # Cola y entrega de alertas de stock
-└── messaging/                   # Broker simulador y auditoría de movimientos
+└── messaging/                   # Broker simulador (demo en memoria)
 frontend/                        # Cliente Flutter (Material 3 + Provider)
 ├── README.md                    # Guía de ejecución, pruebas y límites del cliente
 ├── pubspec.yaml                 # Dependencias Flutter (http, provider, google_fonts, intl)
 ├── lib/
-│   ├── main.dart                # Punto de entrada y MultiProvider
+│   ├── main.dart                # Punto de entrada, SesionIndividual, MultiProvider y temas
 │   ├── config/                  # Configuración de URL base y timeout
 │   ├── models/                  # Modelos alineados con OpenAPI v1
 │   ├── services/                # Cliente HTTP REST y mapeo de excepciones
-│   ├── providers/               # Gestión de estado (salud, productos, inventario, gestión)
-│   ├── screens/                 # Home, Productos, Inventario y Gestión
-│   └── widgets/                 # Diálogos, tarjetas y conciliación de cierres
+│   ├── providers/               # Gestión de estado (salud, productos, inventario)
+│   ├── ui/                      # Paleta claro/oscuro y estilos (inventrack_style.dart)
+│   ├── screens/                 # Home, Productos, Inventario y Gestión (cierres/usuarios/proveedores)
+│   └── widgets/                 # Diálogos de producto/movimiento y tarjetas de stock/movimiento
 ├── test/                        # Pruebas unitarias y de widgets con MockClient
 ├── android/                     # Runner nativo Android
 ├── ios/                         # Configuración iOS fuera del alcance de entrega
 └── windows/                     # Runner Windows para pruebas locales
 tests/                           # Batería de pruebas automatizadas
 ├── test_health.py
+├── test_metrics.py
 ├── test_gestion_integrada.py     # Gestión, usuarios, proveedores y SMTP
 ├── test_perfil_durable.py        # Respaldo, restauración y permisos
 ├── productos/
+│   ├── test_api_corte_vertical.py
+│   ├── test_eliminar_producto.py
+│   └── test_historial_real.py
 ├── inventario/
-│   └── test_concurrencia.py     # Pruebas de simulación concurrente
+│   ├── test_conciliacion_turno.py
+│   ├── test_concurrencia.py     # Pruebas de simulación concurrente
+│   ├── test_degradacion_lock.py
+│   ├── test_escenarios_calidad.py
+│   ├── test_inventario.py
+│   └── test_validacion_producto.py
 ├── contract/
 │   └── test_openapi_contract.py  # Compatibilidad del contrato OpenAPI
 └── messaging/
@@ -439,7 +469,7 @@ La prueba automatizada se ejecuta con:
 python -m pytest -v
 ```
 
-Estado local actual: las 49 pruebas Python pasan y las 10 pruebas Flutter pasan;
+Estado local actual (última verificación registrada en `docs/verificacion-final.md`): 49 pruebas Python aprobadas y 12 pruebas Flutter aprobadas;
 `flutter analyze --no-pub` termina sin hallazgos.
 
 La prueba contractual aislada se ejecuta con:

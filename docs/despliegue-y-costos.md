@@ -59,11 +59,13 @@ La comprobación fechada histórica de Dokploy está en
 negocio respondieron `503` por bloqueo preventivo. No se registra el token real
 en documentación.
 
-El CI de la punta actual `e17afb8ad59fba8c851e06338c1219f7f4bc918f` terminó
+En el corte S13, el CI de la revisión `e17afb8ad59fba8c851e06338c1219f7f4bc918f` terminó
 exitosamente en el
 [run 42319774632](https://github.com/ISCOUTB/AS_202620_InvenTrack/actions/runs/42319774632).
-Este resultado no acredita redespliegue ni permite verificar `/metrics` sin el
-token gestionado por la plataforma; esas comprobaciones quedan como
+Las comprobaciones posteriores de CI y Quality Gate hasta S16 están registradas en
+[verificación final](verificacion-final.md#integración-continua-y-quality-gate).
+Este resultado no acredita por sí solo redespliegue ni permite verificar `/metrics`
+sin el token gestionado por la plataforma; esas comprobaciones quedan como
 actividades externas.
 
 ---
@@ -98,7 +100,7 @@ actividades externas.
 El modelo gratuito se romperá bajo cualquiera de las siguientes condiciones:
 1. **Agotamiento de Memoria (OOM):** El catálogo e historial *in-memory* no deben superar la memoria disponible en el destino usado: 256 MB para el contenedor de la API en Dokploy.
 2. **Cuota de CPU o compilación:** En Dokploy el equipo no debe superar 0.5 CPU por contenedor ni la memoria compartida durante el build.
-3. **Persistencia:** Si la pérdida de datos en memoria deja de ser aceptable, se requiere persistencia durable; [ADR-0012](adr/0012-mantener-repositorios-en-memoria-en-el-mvp.md) establece evaluar primero una base relacional compartida mediante adaptadores por módulo.
+3. **Persistencia y concurrencia de escritura:** Para el perfil durable de una sola instancia ya está implementada la persistencia transaccional en SQLite ([ADR-0020](adr/0020-persistir-inventario-y-auditoria-en-sqlite.md), [ADR-0021](adr/0021-serializar-escrituras-sqlite.md)) sobre el volumen montado en `/app/data`; escalar a múltiples réplicas horizontales sigue requiriendo evaluar una base relacional cliente-servidor compartida conservando los puertos definidos en [ADR-0012](adr/0012-mantener-repositorios-en-memoria-en-el-mvp.md).
 
 ---
 

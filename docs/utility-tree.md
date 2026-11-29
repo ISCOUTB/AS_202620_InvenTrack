@@ -85,7 +85,7 @@ prioridad alta (impacto/riesgo crítico), ámbar = prioridad media.
 | ESC-01 | Consistencia de datos *(aspecto declarado)* | Concurrencia en movimientos de inventario | **(A, A)** | Aspecto declarado del proyecto: 20 peticiones simultáneas sobre el mismo SKU deben procesarse atómicamente sin stock negativo. Abordado en el **ADR-0002**. |
 | ESC-02 | Consistencia de datos | Integridad referencial del catálogo | (M, M) | Afecta la trazabilidad si se borran productos con movimientos. Resuelto mediante borrado lógico en el módulo de productos. |
 | ESC-03 | Disponibilidad | Continuidad operativa en horario comercial | **(A, M)** | Si el sistema cae en horario comercial, el negocio pierde ventas. El riesgo es medio porque depende de la infraestructura de hosting. |
-| ESC-04 | Rendimiento | Tiempo de respuesta bajo contención (Reto C1) | **(A, A)** | Requisito explícito del reto del Corte 1: latencia $p95 \le 400\text{ ms}$ durante picos de concurrencia. Validado con un resultado medido de $p95 = 28\text{ ms}$. |
+| ESC-04 | Rendimiento | Tiempo de respuesta bajo contención (Reto C1) | **(A, A)** | Requisito explícito del reto del Corte 1: latencia $p95 \le 400\text{ ms}$ durante picos de concurrencia. Referencia histórica de $p95 = 28\text{ ms}$; las mediciones reproducibles posteriores están en [`docs/retos/corte-2-experimento.md`](retos/corte-2-experimento.md) y [`docs/verificacion-final.md`](verificacion-final.md). |
 | ESC-05 | Seguridad | Control de acceso por rol | (M, M) | Protección de datos personales conforme a la Ley 1581 de 2012 (restricción C1). El riesgo es medio según el mecanismo final de autenticación. |
 
 ## Qué hacer con esta priorización

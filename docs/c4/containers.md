@@ -72,7 +72,7 @@ Flutter se ejecuta en el dispositivo del usuario. FastAPI sirve a los clientes d
 | Contenedor en el diagrama | Corresponde a | Estado |
 |---|---|---|
 | API Backend | Toda la carpeta [`app/`](../../app/) — un único proceso FastAPI que ensambla los módulos en `app/main.py`. Expone la interfaz pública descrita en el [Contrato de API de InvenTrack](../api/inventrack-contrato.md). | Funcional con cortes verticales en [`app/productos/`](../../app/productos/) y [`app/inventario/`](../../app/inventario/) (Arquitectura Hexagonal + Mutex para concurrencia) |
-| Frontend | Carpeta [`frontend/`](../../frontend/) — aplicación Flutter (`lib/main.dart`, `lib/services/api_service.dart`, `lib/providers/`, `lib/screens/`) | Implementado para los endpoints del contrato OpenAPI v1 (`health`, `productos`, `inventario`) con el cliente Android y pruebas `MockClient` |
+| Frontend | Carpeta [`frontend/`](../../frontend/) — aplicación Flutter (`lib/main.dart`, `lib/services/api_service.dart`, `lib/providers/`, `lib/screens/`, `lib/ui/`) | Implementado para los endpoints del contrato OpenAPI v1 (`health`, `sesion`, `productos`, `inventario`, `proveedores`, `cierres`, `usuarios`) con el cliente Android y pruebas `MockClient` |
 | Persistencia | Catálogo, stock, movimientos, respuestas idempotentes y auditoría | El perfil durable usa SQLite en un volumen local. La demostración usa memoria. [ADR-0020](../adr/0020-persistir-inventario-y-auditoria-en-sqlite.md). |
 
 ---
@@ -132,4 +132,4 @@ flowchart LR
 ### Delimitación de Fronteras de Almacenamiento (C4 Nivel 2)
 
 - **Contenedor Único API (FastAPI / Uvicorn):** Proceso ejecutable que aloja toda la lógica del monolito modular.
-- **In-Memory Storage (Almacén Primario RAM):** Los repositorios de datos **no** constituyen un servidor ni un contenedor de base de datos independiente (como un proceso PostgreSQL o Redis separado en red). Residencialmente viven **dentro del mismo proceso y espacio de memoria RAM del Contenedor FastAPI**, delimitando con absoluta precisión las fronteras de infraestructura del MVP.
+- **Almacenamiento por perfil:** En el **perfil de demostración**, los repositorios viven en la memoria RAM del mismo proceso FastAPI (sin servidor de base de datos externo). En el **perfil durable**, el proceso escribe en el archivo SQLite del volumen local (`/app/data/inventrack.sqlite3`). Ver también el modelo reconstruido del estado vigente en [`c4-actual/02-contenedores.md`](../../c4-actual/02-contenedores.md).

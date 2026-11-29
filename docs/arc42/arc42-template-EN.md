@@ -4,7 +4,7 @@ Plantilla arc42 v9.0-EN (versión académica). Fuente: <https://arc42.org>.
 
 ## Revisión posterior a S15
 
-El perfil de demostración conserva los adaptadores en memoria descritos en los cortes históricos. El perfil durable incorpora usuarios individuales, permisos y SQLite. La vista de despliegue vigente usa una instancia de la API y un volumen local en Dokploy. Las vistas de [contexto](../c4/context.md), [contenedores](../c4/containers.md) y [componentes](../c4/components.md) ubican estas fronteras. [Verificación del 19 de noviembre](../verificacion-final.md).
+El perfil de demostración conserva los adaptadores en memoria descritos en los cortes históricos. El perfil durable incorpora usuarios individuales, permisos y SQLite. La vista de despliegue vigente usa una instancia de la API y un volumen local en Dokploy. Las vistas de [contexto](../c4/context.md), [contenedores](../c4/containers.md), [componentes](../c4/components.md) y [C4 actual](../../c4-actual/README.md) ubican estas fronteras. [Verificación del 19 de noviembre](../verificacion-final.md).
 
 ## Cómo leer este documento
 
@@ -614,7 +614,7 @@ Los errores de dominio y de validación del borde HTTP (como `StockInsuficienteE
 
 # Architecture Decisions
 
-El perfil durable aplica [ADR-0019](../adr/0019-autenticar-usuarios-y-autorizar-por-rol.md) y [ADR-0020](../adr/0020-persistir-inventario-y-auditoria-en-sqlite.md). El registro de la frontera operativa está en [ADR-0018](../adr/0018-restringir-superficies-internas-en-produccion.md).
+El perfil durable aplica [ADR-0019](../adr/0019-autenticar-usuarios-y-autorizar-por-rol.md), [ADR-0020](../adr/0020-persistir-inventario-y-auditoria-en-sqlite.md), [ADR-0021](../adr/0021-serializar-escrituras-sqlite.md), [ADR-0022](../adr/0022-entregar-alertas-de-stock-desde-sqlite.md), [ADR-0023](../adr/0023-administrar-identidades-desde-flutter.md), [ADR-0024](../adr/0024-usar-solo-dokploy-institucional.md) y [ADR-0025](../adr/0025-limitar-el-broker-simulado-a-la-demostracion.md). El registro de la frontera operativa está en [ADR-0018](../adr/0018-restringir-superficies-internas-en-produccion.md).
 
 Las decisiones arquitectónicas de InvenTrack se documentan formalmente mediante **Architecture Decision Records (ADR)** almacenados en [`docs/adr/`](../adr/).
 
@@ -900,7 +900,7 @@ La prueba del perfil durable cubre autorización, actor y restauración en un pr
 | Persistencia durable, respaldo y restauración | Resuelto en el perfil durable con SQLite; restauración verificada | [ADR-0020](../adr/0020-persistir-inventario-y-auditoria-en-sqlite.md), [ADR-0021](../adr/0021-serializar-escrituras-sqlite.md) |
 | Identidad del actor en movimientos | Resuelto: el evento y el movimiento guardan el actor | ADR-0019, ADR-0020 |
 | Coordinación entre réplicas | Aceptado: una sola instancia | ADR-0002, ADR-0017, ADR-0020 |
-| Outbox o mensajería durable | Aceptado: broker y DLQ en memoria | ADR-0013, ADR-0016 |
+| Outbox o mensajería durable | Resuelto en el perfil durable con auditoría transaccional en SQLite y cola `correos_stock`; el broker simulado y su DLQ quedan limitados a la demo en memoria | [ADR-0013](../adr/0013-evaluacion-mensajeria-asincrona-vs-sincrona.md), [ADR-0016](../adr/0016-integrar-eventos-de-auditoria-en-movimientos.md), [ADR-0020](../adr/0020-persistir-inventario-y-auditoria-en-sqlite.md), [ADR-0025](../adr/0025-limitar-el-broker-simulado-a-la-demostracion.md) |
 | Retención y acceso a logs | Pendiente de política operativa | docs/evidencia-seguridad-s13.md |
 | Escaneo de imagen Docker (45 vulnerabilidades) | Pendiente: actualizar imagen base | Dockerfile |
 

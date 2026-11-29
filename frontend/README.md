@@ -71,7 +71,7 @@ flutter test
 | Vista / Acción en UI | Método y Endpoint | Respuestas manejadas | Notas de contrato |
 |---|---|---|---|
 | Indicador de estado en `AppBar` | `GET /health` | `200 OK` | Verifica disponibilidad del servicio al iniciar y permite reverificar al tocar el indicador. |
-| **Productos** → Crear producto | `POST /productos` | `201 Created`, `422` | Envía `{"id", "nombre"}` y muestra el `ProductoResponse` (`activo: true`). |
+| **Productos** → Crear producto | `POST /productos` | `201 Created`, `409`, `422` | Envía `{"id", "nombre"}` y muestra el `ProductoResponse` (`activo: true`). |
 | **Productos** → Eliminar / desactivar | `DELETE /productos/{producto_id}` | `200 OK`, `404` | Refleja borrado físico o desactivación lógica (**ESC-02**) según `eliminado_fisicamente` / `desactivado`. |
 | **Inventario** → Consultar stock | `GET /inventario/{producto_id}` | `200 OK`, `404` | Muestra el stock actual con indicador visual por nivel. |
 | **Inventario** → Registrar entrada | `POST /inventario/{producto_id}/entradas` | `200 OK`, `400`, `404`, `409`, `422`, `503` | Valida `cantidad > 0` y envía `X-Correlation-ID` y `X-Idempotency-Key` técnicos sin PII (**ADR-0017**). |
@@ -99,30 +99,34 @@ La pestaña Productos sincroniza el catálogo mediante `GET /productos`. Para el
 ```text
 frontend/
 ├── lib/
-│   ├── main.dart                         # Punto de entrada y MultiProvider (Material 3)
+│   ├── main.dart                         # Punto de entrada, SesionIndividual, MultiProvider y temas
 │   ├── config/
-│   │   └── api_config.dart               # URL base (INVENTRACK_API_URL) y timeout HTTP
+│   │   └── api_config.dart               # URL base (INVENTRACK_API_URL), INVENTRACK_AUTH y timeout HTTP
 │   ├── models/
 │   │   ├── producto.dart                 # Producto, CrearProductoRequest, EliminarProductoResponse
 │   │   ├── movimiento.dart               # MovimientoRequest (cantidad > 0), MovimientoResponse
 │   │   └── stock.dart                    # Stock
 │   ├── services/
-│   │   ├── api_service.dart              # Cliente HTTP tipado para OpenAPI v1
-│   │   └── api_exception.dart            # Mapeo de errores HTTP (400, 404, 409, 422, 500, 503)
+│   │   ├── api_service.dart              # Cliente HTTP para catálogo, inventario, sesión, proveedores, cierres y usuarios
+│   │   └── api_exception.dart            # Mapeo de errores HTTP (400, 401, 403, 404, 409, 422, 500, 503)
 │   ├── providers/
 │   │   ├── health_provider.dart          # Estado de salud del backend
 │   │   ├── productos_provider.dart       # Estado local de productos sincronizado con API
 │   │   └── inventario_provider.dart      # Stock actual, caché y movimientos recientes
+│   ├── ui/
+│   │   └── inventrack_style.dart         # Paletas claro/oscuro (InvenTrackColors), estilos y BotonModoTema
 │   ├── screens/
-│   │   ├── home_page.dart                # Navegación Productos / Inventario e indicador /health
-│   │   ├── productos_page.dart           # Alta y borrado físico/lógico (ESC-02)
-│   │   └── inventario_page.dart          # Consulta de stock y registro de entradas/salidas
+│   │   ├── home_page.dart                # Navegación Inicio / Productos / Inventario, Gestión, tema, sesión y /health
+│   │   ├── productos_page.dart           # Sincronización, alta y borrado físico/lógico (ESC-02)
+│   │   ├── inventario_page.dart          # Consulta de stock y registro de entradas/salidas
+│   │   └── gestion_page.dart             # Proveedores, historial por SKU, cierre de turno/conciliación y usuarios
 │   └── widgets/
 │       ├── crear_producto_dialog.dart    # Diálogo de creación de producto
 │       ├── movimiento_dialog.dart        # Diálogo de entrada/salida con validación > 0
 │       ├── stock_card.dart               # Tarjeta visual de stock por nivel
 │       └── movimiento_card.dart          # Tarjeta de resultado/historial reciente
 └── test/
-    ├── api_service_test.dart             # Pruebas contractuales del cliente HTTP con MockClient
-    └── widget_test.dart                  # Prueba de flujo UI Productos -> Inventario
+    ├── api_service_test.dart             # 8 pruebas contractuales del cliente HTTP con MockClient
+    ├── gestion_page_test.dart            # Prueba de Gestión (proveedores, historial, cierres y usuarios)
+    └── widget_test.dart                  # 3 pruebas de navegación, sesión, temas y flujo Productos -> Inventario
 ```

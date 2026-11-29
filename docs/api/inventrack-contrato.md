@@ -54,7 +54,7 @@ En el perfil durable todas las operaciones de negocio verifican la credencial in
 | `POST` | `/productos` | `201 Created` | `409`, `422` | Registrar un producto en el sistema. |
 | `DELETE` | `/productos/{producto_id}` | `200 OK` | `404` | Eliminar físicamente o desactivar lógicamente un producto. |
 | `POST` | `/inventario/{producto_id}/entradas` | `200 OK` | `400`, `404`, `409`, `422`, `503` | Registrar incremento de stock sobre un SKU. La cantidad debe ser positiva. |
-| `POST` | `/inventario/{producto_id}/salidas` | `200 OK` | `404`, `409`, `422`, `503` | Registrar decremento de stock validando disponibilidad. La cantidad debe ser positiva. |
+| `POST` | `/inventario/{producto_id}/salidas` | `200 OK` | `400`, `404`, `409`, `422`, `503` | Registrar decremento de stock validando disponibilidad. La cantidad debe ser positiva. |
 | `GET` | `/inventario/{producto_id}` | `200 OK` | `404` | Consultar la cantidad actual en stock. |
 
 ---
@@ -74,11 +74,14 @@ En el perfil durable todas las operaciones de negocio verifican la credencial in
 ## 5. Contratos asíncronos
 
 La operación HTTP de InvenTrack utiliza el modelo síncrono solicitud-respuesta
-para garantizar la consistencia inmediata del inventario. Después de una
-entrada o salida exitosa, el sistema publica además un evento de auditoría en
-segundo plano mediante el simulador de mensajería en memoria; este flujo no
-forma parte del contrato HTTP y no ofrece durabilidad ante reinicios. Su
-contrato JSON y sus garantías están documentados en
+para garantizar la consistencia inmediata del inventario. En el **perfil de
+demostración en memoria**, después de una entrada o salida exitosa, el sistema
+publica además un evento de auditoría en segundo plano mediante el simulador de
+mensajería en memoria; este flujo no forma parte del contrato HTTP y no ofrece
+durabilidad ante reinicios. En el **perfil durable con SQLite**, el evento de
+auditoría (con actor) y, cuando corresponde, el aviso de stock bajo se guardan
+en la misma transacción del comando sin publicar en el simulador ([ADR-0025](../adr/0025-limitar-el-broker-simulado-a-la-demostracion.md)).
+El contrato JSON del evento y las garantías del simulador están documentados en
 [`contracts/events/movimiento_registrado_v1.json`](../../contracts/events/movimiento_registrado_v1.json)
 y [evidencia-mensajeria-s12.md](../evidencia-mensajeria-s12.md).
 

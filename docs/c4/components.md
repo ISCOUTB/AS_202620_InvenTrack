@@ -101,4 +101,4 @@ flowchart TB
 
 ## Alcance actual y objetivo
 
-El diagrama representa el estado implementado del backend (`app/`), consumido por el cliente Flutter ([`frontend/`](../../frontend/)) sin salir de `contracts/openapi/v1.json`. El perfil durable sustituye los repositorios en memoria por ProductosSQLite, StockSQLite y MovimientosSQLite. El componente de usuarios valida credenciales individuales. El router de proveedores mantiene el directorio. Al confirmar una salida que cruza el umbral, se guarda una alerta de correo en la misma transacción.
+El diagrama representa el estado implementado del backend (`app/`), consumido por el cliente Flutter ([`frontend/`](../../frontend/)) sin salir de `contracts/openapi/v1.json`. El perfil durable sustituye los repositorios en memoria por ProductosSQLite, StockSQLite y MovimientosSQLite. El componente de usuarios valida credenciales individuales. El router de proveedores mantiene el directorio. Al confirmar una salida que cruza el umbral, se guarda una alerta de correo en la misma transacción. Para el desglose por módulo y flujo del cliente Flutter, ver [`c4-actual/03-componentes.md`](../../c4-actual/03-componentes.md).
