@@ -36,6 +36,7 @@ Este documento consolida los hallazgos reportados en las evaluaciones automátic
 | S16 · Una corrida de 20 ventas en SQLite superaba los 400 ms | Serializar las escrituras de la instancia y reutilizar la conexión. Las tres corridas del candidato terminaron con saldo 80 y p95 entre 98,089 y 102,243 ms. | [ADR-0021](docs/adr/0021-serializar-escrituras-sqlite.md), [comparación con S10 y muestras](docs/verificacion-final.md#concurrencia-y-recuperación) |
 
 ## Retroalimentación del cierre
+**Ausencia de regresiones.** Run #302 en verde sobre el último commit, `13a8557` (29/nov 20:12 −05:00), posterior a todos los cambios de esta matriz: [run #302](https://github.com/ISCOUTB/AS_202620_InvenTrack/actions/runs/46333456334). Los runs #296 y #297 fallaron sobre commits intermedios y fueron corregidos por los commits siguientes, con los runs #298 a #302 en verde.
 
 La referencia de partida es el commit `51f353704cabdd0100c082d6af3912d18dc83795` de `main`. Las recomendaciones del jurado proceden de lo que expresó en la sustentación final. El formulario escrito «Recomendaciones del jurado» no estaba disponible para el equipo al cerrar esta matriz, y la lista de los pares de S14 tampoco está confirmada, por lo que no se puede asegurar que esta lista sea completa. Las observaciones técnicas públicas de la revisión S16 y la solicitud del equipo tienen su propio origen en la tabla.
 
