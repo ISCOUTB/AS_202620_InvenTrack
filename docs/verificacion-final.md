@@ -26,6 +26,8 @@ El README, el contrato narrativo, arc42, la propiedad de datos y C4 se contrasta
 
 La ejecución anterior a esta actualización documental registró 57 pruebas Python y 15 pruebas Flutter aprobadas, con análisis Flutter sin hallazgos. Al repetir las comprobaciones durante esta actualización, Python completó de nuevo las 57 pruebas. La repetición de Flutter se interrumpió por falta de memoria del equipo, también con `--concurrency=1`. El resultado anterior de Flutter conserva su alcance de prueba local con HTTP simulado. El verificador documental comprobó los enlaces de 59 documentos y los cinco aspectos.
 
+La consulta pública del 29 de noviembre confirmó el run de `13a85574a74e7d741b33df627fd0b8661d3f2b92` con estado `completed` y conclusión `success`. Los tres jobs, `flutter`, `test` y `dependency-audit`, terminaron correctamente. También finalizaron correctamente los pasos de pruebas y análisis Flutter, Pytest con cobertura, contrato OpenAPI, trazabilidad y SonarCloud. El cambio funcional de `9b177d4` tiene su propio run exitoso. Esta evidencia de CI complementa el registro de falta de memoria de la repetición local. [Run 13a8557](https://github.com/ISCOUTB/AS_202620_InvenTrack/actions/runs/46333456334) · [Run 9b177d4](https://github.com/ISCOUTB/AS_202620_InvenTrack/actions/runs/46330531900).
+
 ## Comprobaciones del 27 de noviembre de 2026
 
 **Inventario por HTTP en dos revisiones.** En Windows y Python 3.11.9 se extrajeron el código y las pruebas de cada SHA con `git archive`. Para cada revisión se inició Uvicorn en loopback con una base SQLite temporal y una credencial de ensayo. Cada corrida creó su propio producto, cargó 40 unidades, lanzó 50 ventas de una unidad, repitió una venta con su clave y midió 40 lecturas. [Escenario y aserciones](../tests/inventario/test_escenarios_calidad.py) · [Configuración para repetirlo](#escenarios-de-negocio).
@@ -85,6 +87,8 @@ El [workflow](../.github/workflows/test.yml) ejecuta el scanner y espera el gate
 
 | Corte en main | Run con scanner | Estado público por revisión |
 |---|---|---|
+| Roles e IDs · [9b177d4](https://github.com/ISCOUTB/AS_202620_InvenTrack/commit/9b177d4) | [46330531900](https://github.com/ISCOUTB/AS_202620_InvenTrack/actions/runs/46330531900) | Run completado con conclusión success, consultado el 29 de noviembre |
+| Coherencia documental · [13a8557](https://github.com/ISCOUTB/AS_202620_InvenTrack/commit/13a8557) | [46333456334](https://github.com/ISCOUTB/AS_202620_InvenTrack/actions/runs/46333456334) | Backend, Flutter y auditoría aprobados. Pasos de SonarCloud, contrato y trazabilidad exitosos |
 | S13 · 190db13 | [41386451056](https://github.com/ISCOUTB/AS_202620_InvenTrack/actions/runs/41386451056) | No se encontró el hash exacto en el [historial público de análisis](https://sonarcloud.io/api/project_analyses/search?project=ISCOUTB_AS_202620_InvenTrack&ps=100). En la consulta del periodo del 1 de octubre al 15 de noviembre de 2026 figuraban cuatro análisis y ninguno correspondía al hash de S13. El gate de esa revisión sigue sin acreditar. |
 | S14 · 2f33856 | [42556529986](https://github.com/ISCOUTB/AS_202620_InvenTrack/actions/runs/42556529986) | [OK](https://sonarcloud.io/api/qualitygates/project_status?analysisId=9c869869-c4a9-48cc-bd26-0cd6193be37d) |
 | S15 · b36f889 | [43789460138](https://github.com/ISCOUTB/AS_202620_InvenTrack/actions/runs/43789460138) | [OK](https://sonarcloud.io/api/qualitygates/project_status?analysisId=20a21c0a-aa2c-4e02-ba82-c7ec1a0a141a) |

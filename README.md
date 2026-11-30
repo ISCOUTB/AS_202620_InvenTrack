@@ -48,7 +48,7 @@ La variable de entorno de la API es `INVENTRACK_ENV`, como indica `.env.example`
 * **Contrato de API:** OpenAPI v1 versionado y validado automáticamente contra la implementación FastAPI ([ADR-0004](docs/adr/0004-contrato-api-versionado-openapi.md)).
 * **Mensajería asíncrona:** La demo publica eventos en un broker en memoria con reintentos y DLQ. En Dokploy, SQLite confirma el movimiento y su auditoría en una transacción. El correo de stock bajo usa una cola persistente ([ADR-0013](docs/adr/0013-evaluacion-mensajeria-asincrona-vs-sincrona.md), [ADR-0016](docs/adr/0016-integrar-eventos-de-auditoria-en-movimientos.md)).
 * **Despliegue institucional.** Dokploy construye la imagen de la API mediante [Compose](deploy/compose.lab.yaml) y monta el volumen SQLite.
-* **CI y cobertura.** En `afd88d2` pasaron los trabajos de backend, Flutter y auditoría de dependencias. El pipeline validó el contrato OpenAPI y SonarCloud registró el Quality Gate en `OK`. [Ejecución y análisis por revisión](docs/verificacion-final.md#integración-continua-y-quality-gate).
+* **CI y cobertura.** En `13a8557` pasaron los trabajos de backend, Flutter y auditoría de dependencias, incluidos los pasos de contrato OpenAPI, trazabilidad y SonarCloud. [Run verificado](https://github.com/ISCOUTB/AS_202620_InvenTrack/actions/runs/46333456334) · [Ejecuciones por revisión](docs/verificacion-final.md#integración-continua-y-quality-gate).
 * **Transparencia en Uso de IA:** Prompts, decisiones aceptadas, correcciones y rechazos por criterio técnico ([Registro de IA](docs/ia.md)).
 
 ---
