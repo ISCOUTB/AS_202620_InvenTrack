@@ -13,7 +13,7 @@
 
 El equipo implementó la conciliación por SKU al cierre de turno. En el ensayo, el inventario y el conteo sumaban 35 unidades y la aplicación identificó las cuatro diferencias que ese total ocultaba. [Prueba de conciliación](docs/verificacion-final.md#conciliación-por-sku) · [Sistema institucional](https://inventrack.iscoutb.dev).
 
-En Flutter, **Gestión → Cierre de turno** permite tomar el corte y comparar un CSV con cabecera `sku,cantidad`. En la verificación de S16 pasaron 49 pruebas Python y 10 pruebas Flutter. Las comprobaciones posteriores están en el [registro de verificación](docs/verificacion-final.md#comprobaciones-del-27-de-noviembre-de-2026). En Dokploy, se obtuvo 200 en `/health` y 401 en las rutas de Gestión sin credencial. El equipo confirmó el acceso autenticado a Gestión desde Flutter, la entrega del aviso por SMTP y la restauración de una copia en su PC. [Evidencia de S16](docs/verificacion-final.md) · [commits y CI de la entrega](docs/verificacion-final.md#revisiones-de-la-entrega).
+En Flutter, **Gestión → Cierre de turno** permite tomar el corte y comparar un CSV con cabecera `sku,cantidad`. En la verificación de S16 pasaron 49 pruebas Python y 10 pruebas Flutter. Las comprobaciones posteriores están en el [registro de verificación](docs/verificacion-final.md#comprobaciones-del-29-de-noviembre-de-2026). En Dokploy, se obtuvo 200 en `/health` y 401 en las rutas de Gestión sin credencial. El equipo confirmó el acceso autenticado a Gestión desde Flutter, la entrega del aviso por SMTP y la restauración de una copia en su PC. [Evidencia de S16](docs/verificacion-final.md) · [commits y CI de la entrega](docs/verificacion-final.md#revisiones-de-la-entrega).
 
 La aplicación final está dirigida a **Android**. Para el ensayo de inventario, el equipo ejecutó el cliente de pruebas en Windows contra la API de Dokploy. Las seis capturas muestran el alta del producto, los movimientos, el rechazo por stock insuficiente, el historial y la conciliación del turno. [Capturas del recorrido](docs/verificacion-final.md#capturas-de-la-aplicación) · [Ejecución en Android](frontend/README.md) · [Matriz de correcciones](correcciones.md#retroalimentación-del-cierre).
 
@@ -34,6 +34,10 @@ Entregar la credencial una sola vez y usar `Authorization: Bearer <credencial in
 El Compose de Dokploy monta un volumen en `/app/data` y mantiene negocio cerrado por defecto. Verificar permisos del volumen, TLS y respaldo externo antes de activarlo. Hacer copias con `python -m app.shared.infrastructure.respaldo inventrack.sqlite3 copia.sqlite3`. Ambos nombres se interpretan dentro del directorio de `INVENTRACK_DB_PATH`, o del directorio de trabajo si la variable está ausente. El volumen debe admitir enlaces duros para publicar la copia verificada con un nombre nuevo. Para restaurar, detener el servicio, ejecutar el mismo comando desde la copia hacia un archivo nuevo y arrancar con esa ruta en `INVENTRACK_DB_PATH`. Proteger las copias y el volumen con permisos de operador.
 
 Para el cliente autenticado, desde `frontend/` ejecutar `flutter run --dart-define=INVENTRACK_AUTH=true --dart-define=INVENTRACK_API_URL=https://dominio-del-ensayo` y escribir el token individual en la pantalla de acceso. Para verificar el backend ejecutar `python -m pytest -q`. [Resultados y estado de los despliegues](docs/verificacion-final.md) · [decisión de identidad](docs/adr/0019-autenticar-usuarios-y-autorizar-por-rol.md) · [decisión de almacenamiento](docs/adr/0020-persistir-inventario-y-auditoria-en-sqlite.md).
+
+Flutter consulta `/sesion` al ingresar y muestra las acciones del rol. El administrador gestiona el catálogo y el administrador u operador registra entradas y salidas. El lector consulta el catálogo y las existencias. Al crear un producto, el ID debe cumplir `^[A-Za-z0-9_-][A-Za-z0-9._-]*$`, por ejemplo `PROD-001` o `REV_1.a-2`. La API devuelve `422` ante un ID inválido. [Permisos y validación del cliente](frontend/README.md#catálogo-y-acceso).
+
+La variable de entorno de la API es `INVENTRACK_ENV`, como indica `.env.example`. Las variables se exportan en la terminal o se configuran en el servicio Dokploy antes de iniciar la API. `INVENTRACK_DB_PATH` selecciona el perfil SQLite. En producción, habilitar las rutas de negocio requiere además `INVENTRACK_ALLOW_BUSINESS_DATA=true`.
 
 ## 🚀 Estado actual del proyecto
 
@@ -288,6 +292,7 @@ Las decisiones arquitectónicas se documentan como archivos individuales en [`do
 
 - [ADR-0024](docs/adr/0024-usar-solo-dokploy-institucional.md) establece Dokploy como único destino del despliegue.
 - [ADR-0025](docs/adr/0025-limitar-el-broker-simulado-a-la-demostracion.md) limita el broker simulado a la demostración en memoria y conserva la auditoría transaccional y la cola SMTP en SQLite.
+- [ADR-0026](docs/adr/0026-aplazar-base-compartida-y-multinegocio.md) mantiene una instancia para una PYME y aplaza la base compartida y la operación multinegocio.
 
 ## Despliegue en iscoutb.dev
 
@@ -469,8 +474,7 @@ La prueba automatizada se ejecuta con:
 python -m pytest -v
 ```
 
-Estado local actual (última verificación registrada en `docs/verificacion-final.md`): 49 pruebas Python aprobadas y 12 pruebas Flutter aprobadas;
-`flutter analyze --no-pub` termina sin hallazgos.
+La verificación local del 29 de noviembre registró 57 pruebas Python y 15 pruebas Flutter aprobadas. Al actualizar la documentación, Python volvió a completar las 57 pruebas y la repetición de Flutter se interrumpió por falta de memoria del equipo. El detalle está en el [registro de verificación](docs/verificacion-final.md#comprobaciones-del-29-de-noviembre-de-2026).
 
 La prueba contractual aislada se ejecuta con:
 

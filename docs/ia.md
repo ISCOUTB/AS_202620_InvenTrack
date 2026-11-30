@@ -44,6 +44,8 @@ Este documento registra el uso de herramientas de inteligencia artificial durant
 
 ### Historial del registro
 
+El 29 de noviembre se contrastaron los permisos de catálogo e inventario y la validación del ID con el contrato HTTP, la guía Flutter, arc42 y C4. Se corrigió la ubicación de `INVENTRACK_AUTH` en los diagramas y se actualizaron los resultados locales. Se conservaron las evidencias históricas con sus fechas y los pendientes de verificación Android y del SHA servido. [Comprobaciones locales](verificacion-final.md#comprobaciones-del-29-de-noviembre-de-2026).
+
 El historial permite consultar qué estaba documentado en cada momento. En agosto se justificaron los escenarios de calidad y el estilo. En septiembre se incorporaron las pruebas de integración y el contrato. En octubre quedaron registradas decisiones sobre observabilidad, almacenamiento y mensajería. En noviembre se añadieron las pruebas del cliente, la recuperación y la conciliación. Para ver todas las revisiones de esta bitácora desde el clon, ejecutar `git log --follow --format="%h %as %s" -- docs/ia.md`. [Agosto](https://github.com/ISCOUTB/AS_202620_InvenTrack/commit/8ba799f) · [Septiembre](https://github.com/ISCOUTB/AS_202620_InvenTrack/commit/1ecdcc8) · [Octubre](https://github.com/ISCOUTB/AS_202620_InvenTrack/commit/f57eb37) · [Noviembre](https://github.com/ISCOUTB/AS_202620_InvenTrack/commit/d5ea0e5).
 
 ## Criterio del equipo sobre el uso de IA y Control de Erosión

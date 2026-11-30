@@ -89,9 +89,11 @@ flutter test
 
 ### Catálogo y acceso
 
-Flutter consulta `GET /sesion` al ingresar con credencial individual y al abrir **Gestión**. El administrador puede crear, eliminar y desactivar productos. El administrador y el operador pueden registrar entradas y salidas. El lector consulta el catálogo y las existencias. La demostración local permite ensayar las escrituras de catálogo e inventario.
+Flutter consulta `GET /sesion` al ingresar con credencial individual y al abrir **Gestión**. El administrador ve el alta desde Inicio y Productos, el botón para eliminar o desactivar y el gesto de deslizar para esa acción. El administrador y el operador ven el registro de entradas y salidas. El lector consulta el catálogo y las existencias. La demostración local permite ensayar las escrituras de catálogo e inventario. La API verifica el rol en cada petición. Si se cambia el rol de una cuenta durante la sesión, volver a ingresar actualiza las acciones de Inicio, Productos e Inventario.
 
 Al crear un producto, el ID admite letras de la A a la Z (mayúsculas o minúsculas), dígitos, guiones y guiones bajos. A partir del segundo carácter también admite puntos. Por ejemplo, `REV-1.2` identifica el mismo producto en el catálogo y en las rutas de inventario.
+
+El formulario recorta espacios exteriores y valida `^[A-Za-z0-9_-][A-Za-z0-9._-]*$` antes de enviar el alta. La API devuelve `422` si el valor recibido incumple ese patrón. El acceso individual requiere que `/sesion` devuelva un rol autenticado válido. Una credencial rechazada, un error de conexión o una respuesta de demostración mantiene la pantalla de acceso.
 
 | Sección | Operaciones del cliente |
 |---|---|
@@ -111,13 +113,14 @@ La pestaña Productos sincroniza el catálogo mediante `GET /productos`. Para el
 ```text
 frontend/
 ├── lib/
-│   ├── main.dart                         # Punto de entrada, SesionIndividual, MultiProvider y temas
+│   ├── main.dart                         # INVENTRACK_AUTH, SesionIndividual, MultiProvider y temas
 │   ├── config/
-│   │   └── api_config.dart               # URL base (INVENTRACK_API_URL), INVENTRACK_AUTH y timeout HTTP
+│   │   └── api_config.dart               # URL base (INVENTRACK_API_URL) y timeout HTTP
 │   ├── models/
 │   │   ├── producto.dart                 # Producto, CrearProductoRequest, EliminarProductoResponse
 │   │   ├── movimiento.dart               # MovimientoRequest (cantidad > 0), MovimientoResponse
-│   │   └── stock.dart                    # Stock
+│   │   ├── stock.dart                    # Stock
+│   │   └── rol_sesion.dart               # Roles y permisos de catálogo e inventario
 │   ├── services/
 │   │   ├── api_service.dart              # Cliente HTTP para catálogo, inventario, sesión, proveedores, cierres y usuarios
 │   │   └── api_exception.dart            # Mapeo de errores HTTP (400, 401, 403, 404, 409, 422, 500, 503)

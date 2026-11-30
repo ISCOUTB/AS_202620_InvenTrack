@@ -156,11 +156,15 @@ flowchart TB
         widgets["<b>widgets y ui</b><br/>stock_card, movimiento_card,<br/>diálogos e inventrack_style"]:::comp
         prov["<b>providers</b> (ChangeNotifier)<br/>health, productos e inventario"]:::comp
         svc["<b>services/api_service.dart</b><br/>Único acceso HTTP: https salvo localhost,<br/>añade Bearer y traduce errores a ApiException"]:::comp
-        models["<b>models</b><br/>Producto, Stock, Movimiento"]:::comp
-        cfg["<b>config/api_config.dart</b><br/>INVENTRACK_API_URL<br/>e INVENTRACK_AUTH"]:::comp
+        models["<b>models</b><br/>Producto, Stock, Movimiento,<br/>RolSesion"]:::comp
+        cfg["<b>config/api_config.dart</b><br/>INVENTRACK_API_URL<br/>y timeout HTTP"]:::comp
+        session["<b>main.dart</b><br/>INVENTRACK_AUTH, SesionIndividual<br/>y rol obtenido de GET /sesion"]:::comp
     end
 
     screens -->|"Compone"| widgets
+    session -->|"Entrega rol mediante Provider"| screens
+    session -->|"Consulta sesión"| svc
+    screens -->|"Gestión consulta el servicio"| svc
     screens -->|"Observa y dispara acciones"| prov
     prov -->|"Usa"| svc
     svc -->|"Serializa"| models

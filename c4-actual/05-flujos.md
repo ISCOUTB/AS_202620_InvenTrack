@@ -83,6 +83,8 @@ sequenceDiagram
 
 ## 4. Política de acceso
 
+El cliente Android consulta `GET /sesion` al ingresar con credencial individual. Con el rol recibido, muestra el alta y borrado de catálogo al administrador y las entradas y salidas al administrador u operador. El lector accede a las consultas. Gestión vuelve a obtener el rol al abrirse. El middleware aplica la política del diagrama a cada petición. [Pantallas y permisos](../frontend/README.md#catálogo-y-acceso).
+
 ```mermaid
 flowchart TD
     A[Petición HTTP] --> B{Ruta interna<br/>/metrics /docs /openapi}
