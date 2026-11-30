@@ -212,6 +212,10 @@ ensamblan en `app/main.py`.
 
 El cliente de interfaz gráfica reside separado en [`frontend/`](../../frontend/) (Flutter + Material 3 + Provider) y consume únicamente los endpoints REST definidos en [`contracts/openapi/v1.json`](../../contracts/openapi/v1.json), sin duplicar reglas de negocio ni acoplarse a los repositorios internos del backend.
 
+Al ingresar con credencial individual, `SesionIndividual` consulta `GET /sesion` y entrega el rol a la aplicación. Inicio y Productos muestran las acciones de catálogo para `admin`. Inventario muestra las escrituras para `admin` y `operador`. El lector conserva las consultas. Gestión vuelve a consultar el rol al abrirse. La API autentica y autoriza cada petición. [Cliente y permisos](../../frontend/README.md#catálogo-y-acceso).
+
+El ID de alta cumple `^[A-Za-z0-9_-][A-Za-z0-9._-]*$`. La validación HTTP rechaza con `422` los valores como `REV/1` antes de escribir en el catálogo. El formulario valida el mismo patrón. [Contrato HTTP](../api/inventrack-contrato.md) · [Pruebas de catálogo](../../tests/productos/test_api_corte_vertical.py).
+
 FastAPI se utilizará como adaptador HTTP y Uvicorn como servidor de desarrollo.
 El endpoint `GET /health` demuestra que la composición arranca; no contiene
 lógica de negocio.
@@ -444,7 +448,7 @@ en `https://inventrack.iscoutb.dev`. Los costos y límites están documentados e
 
 | # | Nodo | Rol / Tecnología | Responsabilidad Arquitectónica |
 |---|---|---|---|
-| 1 | **Cliente / Frontend** | Flutter (`frontend/`) / HTTP Client | Aplicación cliente Material 3 que consume la API REST según `contracts/openapi/v1.json` (`GET /health`, `/productos`, `/inventario`). |
+| 1 | **Cliente / Frontend** | Flutter para Android (`frontend/`) / HTTP Client | Aplicación Material 3 que consume `/health`, `/sesion`, `/productos`, `/inventario`, `/proveedores`, `/cierres` y `/usuarios` según el contrato y los permisos del usuario. Windows sirve para pruebas locales. |
 | 2 | **GitHub CI/CD** | GitHub Actions Workflow | Ejecuta las pruebas automatizadas (`pytest`) y orquesta el flujo de integración. |
 | 3 | **SonarCloud** | Scanner SAST SaaS | Evalúa la calidad del código, cobertura y vulnerabilidades antes del despliegue. |
 | 4 | **Plataforma institucional** | Dokploy | Ejecuta FastAPI/Uvicorn mediante `deploy/compose.lab.yaml`. |
@@ -530,6 +534,8 @@ Para responder a las operaciones reales del sistema InvenTrack, se definen expl�
 
 La API consulta el catálogo y las existencias directamente en el repositorio del perfil activo. En la demostración los datos viven en la memoria del proceso y se pierden al reiniciar. En el perfil durable, las lecturas consultan SQLite en el volumen de Dokploy y los cambios quedan visibles tras confirmar la transacción. Ambos perfiles operan sin caché externa. Las mediciones de latencia del perfil durable están en la [verificación de ESC-04](../verificacion-final.md).
 
+En Flutter, `InventarioProvider` conserva los saldos consultados durante la sesión y actualiza el saldo al recibir un movimiento exitoso. El resumen muestra esos valores locales. Volver a consultar el producto obtiene su saldo vigente en la API. [Estado del cliente](../../frontend/lib/providers/inventario_provider.dart).
+
 ---
 
 ### Perfil durable posterior a S15
@@ -602,6 +608,8 @@ InvenTrack se organiza como un monolito modular respetando estrictamente la regl
 ## Control de Concurrencia en Memoria (Mutex por SKU)
 
 Para dar cumplimiento a los escenarios **ESC-01** y **ESC-04**, la consistencia de los movimientos de inventario se gestiona de forma transversal en el módulo `app/inventario/` mediante un diccionario en memoria de bloqueos asíncronos (`asyncio.Lock()`) asignados por cada SKU (`ADR-0002`). Esto garantiza atomicidad sin introducir sobrecostos de infraestructura.
+
+En el perfil durable, estos bloqueos operan dentro del turno de escritura y la transacción SQLite que abre el middleware. La configuración vigente utiliza una instancia y un escritor. La coordinación entre réplicas y la operación multinegocio están aplazadas. [ADR-0021](../adr/0021-serializar-escrituras-sqlite.md) · [ADR-0026](../adr/0026-aplazar-base-compartida-y-multinegocio.md).
 
 ---
 

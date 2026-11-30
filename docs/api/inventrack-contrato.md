@@ -14,10 +14,10 @@ InvenTrack es un sistema inteligente de gestión de inventarios para PYMEs local
 
 | Actor o sistema | Necesita realizar | Operación o interacción |
 |---|---|---|
-| Usuario / Cliente HTTP | Crear un nuevo producto en el catálogo | `POST /productos` |
-| Usuario / Cliente HTTP | Eliminar o desactivar un producto | `DELETE /productos/{producto_id}` |
-| Usuario / Cliente HTTP | Registrar entrada de mercancía | `POST /inventario/{producto_id}/entradas` |
-| Usuario / Cliente HTTP | Registrar salida/venta de mercancía | `POST /inventario/{producto_id}/salidas` |
+| Administrador | Crear un nuevo producto en el catálogo | `POST /productos` |
+| Administrador | Eliminar o desactivar un producto | `DELETE /productos/{producto_id}` |
+| Administrador u operador | Registrar entrada de mercancía | `POST /inventario/{producto_id}/entradas` |
+| Administrador u operador | Registrar salida/venta de mercancía | `POST /inventario/{producto_id}/salidas` |
 | Usuario / Cliente HTTP | Consultar existencias de un producto | `GET /inventario/{producto_id}` |
 | Módulo `productos` | Verificar si un producto tiene historial | Invocación interna al puerto `ConsultarHistorialMovimientos` |
 | Módulo `inventario` | Validar existencia y estado activo de un producto | Invocación interna al puerto `ValidadorDeProducto` |
@@ -31,7 +31,7 @@ InvenTrack es un sistema inteligente de gestión de inventarios para PYMEs local
 - **Servidor local:** `http://localhost:8000`.
 - **Autenticación.** El perfil SQLite utiliza `Authorization: Bearer <credencial individual>`. El perfil local en memoria admite la demostración anónima. En producción, métricas y documentación requieren `X-Internal-Token`.
 - **Versionado:** `0.1.0` (Contrato OpenAPI versionado).
-- **Mecanismo de Concurrencia:** Cerrojo en memoria (`asyncio.Lock` por SKU) con tiempo límite de espera ($2\text{ s}$) para prevenir *race conditions* en ráfagas concurrentes (Reto Corte 1).
+- **Concurrencia.** El caso de uso protege cada SKU con `asyncio.Lock` y una espera máxima de 2 s. El perfil durable además serializa las escrituras de la instancia y abre una transacción SQLite por petición. La espera de escritura agotada devuelve `503` con `Retry-After`. [ADR-0021](../adr/0021-serializar-escrituras-sqlite.md).
 - **Estrategia de Borrado:** Borrado físico si el producto no tiene movimientos; borrado lógico (desactivación) si cuenta con historial en inventario (Escenario ESC-02).
 
 ---
@@ -47,6 +47,10 @@ El contrato técnico ejecutable se encuentra definido y versionado en:
 El saldo del perfil SQLite admite enteros entre cero y 9 223 372 036 854 775 807. Una entrada que excede esa capacidad devuelve 400 y revierte la operación completa.
 
 En el perfil durable todas las operaciones de negocio verifican la credencial individual. Un fallo de autenticación devuelve 401 y un rol insuficiente devuelve 403. En producción cerrada se devuelve 503.
+
+Al crear un producto, `id` debe cumplir `^[A-Za-z0-9_-][A-Za-z0-9._-]*$`. Admite letras ASCII, dígitos, guiones y guiones bajos, y puntos desde el segundo carácter. `REV_1.a-2` es válido. Un ID vacío, con espacios, `REV/1`, `.` o `..` devuelve `422` antes de crear el producto. Flutter valida el ID y recorta los espacios exteriores antes de enviarlo. La API aplica el patrón al valor recibido. [Esquema ejecutable](../../contracts/openapi/v1.json) · [Pruebas HTTP](../../tests/productos/test_api_corte_vertical.py).
+
+Flutter obtiene el rol con `GET /sesion` al ingresar y muestra las escrituras permitidas en Inicio, Productos e Inventario. Crear, eliminar y desactivar productos requiere `admin`. Registrar movimientos requiere `admin` u `operador`. El lector puede consultar. La API verifica el permiso en cada petición. La demostración en memoria admite las escrituras de catálogo e inventario. [Guía del cliente](../../frontend/README.md#catálogo-y-acceso).
 
 | Método | Endpoint | Código Éxito | Códigos de Error | Propósito |
 |---|---|---|---|---|
@@ -68,6 +72,7 @@ En el perfil durable todas las operaciones de negocio verifican la credencial in
 | `StockInsuficienteError` | `409 Conflict` | La cantidad solicitada supera el stock disponible (evita stock negativo). |
 | Validación de `MovimientoRequest` | `422 Unprocessable Entity` | La cantidad debe ser un entero estrictamente positivo; se rechazan `0` y valores negativos antes de invocar el dominio. |
 | `TiempoDeEsperaLockAgotado` | `503 Service Unavailable` | El tiempo de espera del Mutex ($2\text{ s}$) expiró ante una alta contención concurrente. |
+| Validación de `CrearProductoRequest.id` | `422 Unprocessable Entity` | El ID recibido incumple el patrón del contrato. |
 
 ---
 
@@ -97,7 +102,7 @@ y [evidencia-mensajeria-s12.md](../evidencia-mensajeria-s12.md).
 | Salidas de inventario con validación de stock | Sí | Sí, mediante `POST /inventario/{producto_id}/salidas` |
 | Consulta de stock por producto | Sí | Sí, mediante `GET /inventario/{producto_id}` |
 | Cliente gráfico (Frontend Flutter) | Consume este contrato | Sí, implementado en [`frontend/`](../../frontend/) sin rutas fuera de `contracts/openapi/v1.json` |
-| Aislamiento de concurrencia por SKU | Sí | Sí, mediante `asyncio.Lock` en memoria |
+| Aislamiento de concurrencia por SKU | Sí | `asyncio.Lock` por SKU y, en SQLite, turno de escritura y transacción por petición dentro de una instancia |
 | Trazabilidad e historial de movimientos | Sí | SQLite guarda el movimiento y su actor en la transacción del comando. La demostración en memoria pierde los datos al reiniciarse. |
 | Predicción de demanda con IA | No | No (declarado fuera de alcance en el MVP) |
 | Autenticación y roles de usuario | Sí | Credencial individual con roles `admin`, `operador` y `lector` en SQLite. |

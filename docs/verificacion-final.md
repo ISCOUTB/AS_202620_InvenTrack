@@ -16,6 +16,16 @@ El equipo obtuvo estas seis capturas con el cliente Flutter de pruebas en Window
 |---|---|
 | ![Historial de PROD-001 con una entrada de 16 y dos salidas de 5, registradas por demo-s16](evidencias/inventario/historial.png) | ![El cierre detecta el SKU A1 sin contar y una diferencia de +2 en PROD-001, con 6 unidades esperadas y 8 contadas](evidencias/inventario/conciliacion.png) |
 
+## Comprobaciones del 29 de noviembre de 2026
+
+Sobre el código local de `9b177d4` se verificaron las correcciones de identificadores y permisos. El contrato OpenAPI incluye el patrón `^[A-Za-z0-9_-][A-Za-z0-9._-]*$` para el ID de alta. Las pruebas HTTP comprueban el rechazo con `422` de IDs vacíos o incompatibles con las rutas y el recorrido de un SKU válido por entrada, salida, consulta y desactivación. [Pruebas de catálogo](../tests/productos/test_api_corte_vertical.py).
+
+Las pruebas de widgets cubren los roles administrador, operador y lector en Inicio, Productos e Inventario, incluido el permiso de deslizar para eliminar. El recorrido de demostración verifica el alta, la validación del formulario y una entrada de inventario con HTTP simulado. [Pruebas del cliente](../frontend/test/widget_test.dart).
+
+El README, el contrato narrativo, arc42, la propiedad de datos y C4 se contrastaron con el código. Describen SQLite en el perfil durable, memoria en la demostración, la caché de saldos del cliente, las variables de entorno y las funciones de CI y Dokploy. Las capturas existentes proceden de Windows como entorno de pruebas. El recorrido Android y la asociación del ensayo público con el SHA activo siguen pendientes de evidencia.
+
+La ejecución anterior a esta actualización documental registró 57 pruebas Python y 15 pruebas Flutter aprobadas, con análisis Flutter sin hallazgos. Al repetir las comprobaciones durante esta actualización, Python completó de nuevo las 57 pruebas. La repetición de Flutter se interrumpió por falta de memoria del equipo, también con `--concurrency=1`. El resultado anterior de Flutter conserva su alcance de prueba local con HTTP simulado. El verificador documental comprobó los enlaces de 59 documentos y los cinco aspectos.
+
 ## Comprobaciones del 27 de noviembre de 2026
 
 **Inventario por HTTP en dos revisiones.** En Windows y Python 3.11.9 se extrajeron el código y las pruebas de cada SHA con `git archive`. Para cada revisión se inició Uvicorn en loopback con una base SQLite temporal y una credencial de ensayo. Cada corrida creó su propio producto, cargó 40 unidades, lanzó 50 ventas de una unidad, repitió una venta con su clave y midió 40 lecturas. [Escenario y aserciones](../tests/inventario/test_escenarios_calidad.py) · [Configuración para repetirlo](#escenarios-de-negocio).
