@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:inventrack/models/rol_sesion.dart';
 import '../services/api_service.dart';
 import '../services/api_exception.dart';
 
@@ -26,7 +27,7 @@ class _GestionPageState extends State<GestionPage> {
   final sku = TextEditingController();
   final csv = TextEditingController(text: 'sku,cantidad\n');
   Seccion seccion = Seccion.proveedores;
-  String? rol;
+  RolSesion? rol;
   String? error;
   bool ocupado = false;
   bool busquedaRealizada = false;
@@ -34,7 +35,7 @@ class _GestionPageState extends State<GestionPage> {
   String? cierre;
   Map<String, dynamic>? informe;
 
-  bool get administra => rol == 'admin' || rol == 'demo';
+  bool get administra => rol?.administraCatalogo ?? false;
 
   @override
   void initState() {
@@ -270,7 +271,7 @@ class _GestionPageState extends State<GestionPage> {
 
   Widget cierres() =>
       Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        if (rol != 'lector')
+        if (rol?.registraMovimientos ?? false)
           FilledButton.icon(
               icon: const Icon(Icons.inventory_outlined),
               label: const Text('Tomar corte de existencias'),
@@ -296,7 +297,7 @@ class _GestionPageState extends State<GestionPage> {
                     informe = null;
                     csv.text = 'sku,cantidad\n';
                   })),
-        if (cierre != null && rol != 'lector') ...[
+        if (cierre != null && (rol?.registraMovimientos ?? false)) ...[
           TextField(
               controller: csv,
               minLines: 3,
@@ -357,7 +358,7 @@ class _GestionPageState extends State<GestionPage> {
                         value: seccion,
                         items: Seccion.values
                             .where(
-                                (s) => s != Seccion.usuarios || rol == 'admin')
+                                (s) => s != Seccion.usuarios || rol == RolSesion.admin)
                             .map((s) => DropdownMenuItem(
                                 value: s, child: Text(s.titulo)))
                             .toList(),

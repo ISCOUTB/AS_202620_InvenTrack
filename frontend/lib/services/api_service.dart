@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import 'package:inventrack/models/rol_sesion.dart';
 import 'package:inventrack/config/api_config.dart';
 import 'package:inventrack/models/movimiento.dart';
 import 'package:inventrack/models/producto.dart';
@@ -93,7 +94,7 @@ class ApiService {
   /// DELETE /productos/{producto_id}
   Future<EliminarProductoResponse> eliminarProducto(String productoId) async {
     final response = await _client
-        .delete(Uri.parse('$_baseUrl/productos/$productoId'),
+        .delete(Uri.parse('$_baseUrl/productos/${Uri.encodeComponent(productoId)}'),
             headers: _jsonHeaders)
         .timeout(ApiConfig.timeout);
 
@@ -122,7 +123,7 @@ class ApiService {
 
     final response = await _client
         .post(
-          Uri.parse('$_baseUrl/inventario/$productoId/entradas'),
+          Uri.parse('$_baseUrl/inventario/${Uri.encodeComponent(productoId)}/entradas'),
           headers: headers,
           body: jsonEncode(request.toJson()),
         )
@@ -149,7 +150,7 @@ class ApiService {
 
     final response = await _client
         .post(
-          Uri.parse('$_baseUrl/inventario/$productoId/salidas'),
+          Uri.parse('$_baseUrl/inventario/${Uri.encodeComponent(productoId)}/salidas'),
           headers: headers,
           body: jsonEncode(request.toJson()),
         )
@@ -165,7 +166,7 @@ class ApiService {
   Future<Stock> consultarStock(String productoId) async {
     final response = await _client
         .get(
-          Uri.parse('$_baseUrl/inventario/$productoId'),
+          Uri.parse('$_baseUrl/inventario/${Uri.encodeComponent(productoId)}'),
           headers: _jsonHeaders,
         )
         .timeout(ApiConfig.timeout);
@@ -239,8 +240,10 @@ class ApiService {
     return (await _solicitar('GET', ruta) as List).cast<Map<String, dynamic>>();
   }
 
-  Future<String> rolActual() async =>
-      (await _solicitar('GET', '/sesion') as Map)['rol'] as String;
+  Future<RolSesion> rolActual() async {
+    final sesion = await _solicitar('GET', '/sesion') as Map;
+    return RolSesion.values.byName(sesion['rol'] as String);
+  }
 
   Future<List<Map<String, dynamic>>> proveedores() => _listar('/proveedores');
 

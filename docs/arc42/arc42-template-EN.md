@@ -528,10 +528,7 @@ Para responder a las operaciones reales del sistema InvenTrack, se definen expl�
 
 ### 8.2 Estrategia y Diseño de Caché (S12)
 
-- **¿Qué se almacena?** El catálogo de productos activos y las lecturas de stock de inventario.
-- **¿Dónde se almacena?** Dado que el almacenamiento primario del MVP consiste en **repositorios en memoria RAM que residen directamente dentro del espacio de proceso del Contenedor FastAPI**, **no se incorpora un motor de caché externo independiente** (como Redis o Memcached).
-- **Argumentación técnica de No-Necesidad de Caché Externa:** Al encontrarse los datos de negocio en estructuras de memoria RAM dentro del mismo proceso Python, las lecturas poseen latencia de microsegundos, cumpliendo holgadamente el requisito $p95 \le 400\text{ ms}$. Introducir un broker o motor de caché externo duplicaría la complejidad operacional de sincronización sin aportar beneficios reales en este nivel de despliegue.
-- **Política de Invalidación Explícita:** Al tratarse de un almacén primario en RAM con mutación atómica por exclusión mutua, toda escritura o desactivación lógica actualiza el estado en memoria de forma inmediata (**Write-Through / Immediate Invalidation**), previniendo problemas de obsolescencia de datos (*stale data*).
+La API consulta el catálogo y las existencias directamente en el repositorio del perfil activo. En la demostración los datos viven en la memoria del proceso y se pierden al reiniciar. En el perfil durable, las lecturas consultan SQLite en el volumen de Dokploy y los cambios quedan visibles tras confirmar la transacción. Ambos perfiles operan sin caché externa. Las mediciones de latencia del perfil durable están en la [verificación de ESC-04](../verificacion-final.md).
 
 ---
 
@@ -906,9 +903,9 @@ La prueba del perfil durable cubre autorización, actor y restauración en un pr
 | Retención y acceso a logs | Pendiente de política operativa | docs/evidencia-seguridad-s13.md |
 | Escaneo de imagen Docker (45 vulnerabilidades) | Pendiente: actualizar imagen base | Dockerfile |
 
-- **Almacenamiento en Memoria (In-Memory Adapter):** Según [ADR-0012](../adr/0012-mantener-repositorios-en-memoria-en-el-mvp.md), para cumplir estrictamente con la restricción de presupuesto cero (C5) del MVP, la persistencia se apoya en diccionarios en memoria RAM con cerrojos asíncronos (`asyncio.Lock`).
-  - *Riesgo:* Ante reinicios del contenedor o despliegue en múltiples réplicas horizontales, el estado del inventario no es persistente ni compartido.
-  - *Mitigación:* La prueba vigente ejecuta 20 peticiones concurrentes sobre salidas reales, comprueba el stock final y exige $p95 \le 400\text{ ms}$ en una instancia. La evolución prioritaria post-MVP es evaluar una base relacional compartida mediante los puertos existentes, incluyendo migración, respaldos y restauración.
+- **Volatilidad de la demostración.** Los repositorios en memoria y sus bloqueos por SKU pertenecen a un proceso. Reiniciarlo descarta los datos de ensayo. [ADR-0012](../adr/0012-mantener-repositorios-en-memoria-en-el-mvp.md).
+- **Recuperación del perfil durable.** SQLite conserva los datos al reiniciar el contenedor con el mismo volumen. Recuperarse de la pérdida del volumen requiere restaurar una copia externa. [ADR-0020](../adr/0020-persistir-inventario-y-auditoria-en-sqlite.md) · [Pruebas de restauración](../verificacion-final.md).
+
 - **Inmutabilidad de ADRs Previos:** Los ADRs 0002, 0004 y 0005 sufrieron ediciones posteriores en iteraciones anteriores. Esto se zanja formalmente mediante el **ADR-0009**, decretando la inmutabilidad estricta de cualquier ADR aceptado a partir de la fecha.
 - **Alcance del cliente Android.** La aplicación consulta el catálogo y el inventario, registra movimientos y ofrece proveedores, usuarios y cierres según el rol. [Operaciones por pantalla](../../frontend/README.md#catálogo-y-acceso). La demostración usa memoria y el perfil SQLite exige una credencial. Los despliegues con negocio cerrado responden `503`.
 

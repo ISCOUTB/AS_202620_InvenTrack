@@ -89,7 +89,9 @@ flutter test
 
 ### Catálogo y acceso
 
-Al abrir **Gestión**, Flutter consulta `GET /sesion` para mostrar las acciones del rol actual.
+Flutter consulta `GET /sesion` al ingresar con credencial individual y al abrir **Gestión**. El administrador puede crear, eliminar y desactivar productos. El administrador y el operador pueden registrar entradas y salidas. El lector consulta el catálogo y las existencias. La demostración local permite ensayar las escrituras de catálogo e inventario.
+
+Al crear un producto, el ID admite letras de la A a la Z (mayúsculas o minúsculas), dígitos, guiones y guiones bajos. A partir del segundo carácter también admite puntos. Por ejemplo, `REV-1.2` identifica el mismo producto en el catálogo y en las rutas de inventario.
 
 | Sección | Operaciones del cliente |
 |---|---|

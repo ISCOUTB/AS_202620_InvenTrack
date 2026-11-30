@@ -35,6 +35,7 @@ class _CrearProductoDialogState extends State<CrearProductoDialog> {
               controller: _idController,
               decoration: const InputDecoration(
                 labelText: 'ID del Producto',
+                errorMaxLines: 3,
                 hintText: 'ej: PROD-001',
                 border: OutlineInputBorder(),
               ),
@@ -42,6 +43,9 @@ class _CrearProductoDialogState extends State<CrearProductoDialog> {
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
                   return 'El ID es obligatorio';
+                }
+                if (!RegExp(r'^[A-Za-z0-9_-][A-Za-z0-9._-]*$').hasMatch(value.trim())) {
+                  return 'Usa A-Z, a-z, 0-9, guion o guion bajo. El punto se admite después del primer carácter.';
                 }
                 return null;
               },

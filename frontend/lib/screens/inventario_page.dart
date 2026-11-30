@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:inventrack/models/rol_sesion.dart';
 import 'package:inventrack/providers/inventario_provider.dart';
 import 'package:inventrack/providers/productos_provider.dart';
 import 'package:inventrack/ui/inventrack_style.dart';
@@ -174,99 +175,101 @@ class _InventarioPageState extends State<InventarioPage> {
           ),
         ),
 
-        const SizedBox(height: 26),
+        if (context.watch<RolSesion>().registraMovimientos) ...[
+          const SizedBox(height: 26),
 
-        const SectionHeading(
-          'Movimientos de inventario',
-          subtitle: 'Registra entradas y salidas de mercancía',
-        ),
-        const SizedBox(height: 13),
+          const SectionHeading(
+            'Movimientos de inventario',
+            subtitle: 'Registra entradas y salidas de mercancía',
+          ),
+          const SizedBox(height: 13),
 
-        SurfacePanel(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  const SoftIcon(
-                    Icons.swap_vert_rounded,
-                    size: 47,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      'Registrar movimiento',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                        color: context.ink,
+          SurfacePanel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    const SoftIcon(
+                      Icons.swap_vert_rounded,
+                      size: 47,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        'Registrar movimiento',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          color: context.ink,
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 9),
-              Text(
-                'Primero selecciona un producto mediante su ID. Después registra la cantidad.',
-                style: TextStyle(
-                  color: context.muted,
-                  fontSize: 12,
-                  height: 1.5,
+                  ],
                 ),
-              ),
-              const SizedBox(height: 17),
-
-              // Entrada.
-              FilledButton.icon(
-                onPressed: inventario.isLoading
-                    ? null
-                    : () => _registrarMovimiento(
-                          'Registrar Entrada',
-                          true,
-                        ),
-                style: FilledButton.styleFrom(
-                  backgroundColor:
-                      InvenTrackStyle.emerald,
-                  foregroundColor: Colors.white,
-                ),
-                icon: const Icon(
-                  Icons.add_circle_outline_rounded,
-                ),
-                label: const Text(
-                  'Registrar Entrada',
+                const SizedBox(height: 9),
+                Text(
+                  'Primero selecciona un producto mediante su ID. Después registra la cantidad.',
                   style: TextStyle(
-                    fontWeight: FontWeight.w800,
+                    color: context.muted,
+                    fontSize: 12,
+                    height: 1.5,
                   ),
                 ),
-              ),
-              const SizedBox(height: 10),
+                const SizedBox(height: 17),
 
-              // Salida.
-              FilledButton.icon(
-                onPressed: inventario.isLoading
-                    ? null
-                    : () => _registrarMovimiento(
-                          'Registrar Salida',
-                          false,
-                        ),
-                style: FilledButton.styleFrom(
-                  backgroundColor:
-                      InvenTrackStyle.orange,
-                  foregroundColor: Colors.white,
-                ),
-                icon: const Icon(
-                  Icons.remove_circle_outline_rounded,
-                ),
-                label: const Text(
-                  'Registrar Salida',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w800,
+                // Entrada.
+                FilledButton.icon(
+                  onPressed: inventario.isLoading
+                      ? null
+                      : () => _registrarMovimiento(
+                            'Registrar Entrada',
+                            true,
+                          ),
+                  style: FilledButton.styleFrom(
+                    backgroundColor:
+                        InvenTrackStyle.emerald,
+                    foregroundColor: Colors.white,
+                  ),
+                  icon: const Icon(
+                    Icons.add_circle_outline_rounded,
+                  ),
+                  label: const Text(
+                    'Registrar Entrada',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 10),
+
+                // Salida.
+                FilledButton.icon(
+                  onPressed: inventario.isLoading
+                      ? null
+                      : () => _registrarMovimiento(
+                            'Registrar Salida',
+                            false,
+                          ),
+                  style: FilledButton.styleFrom(
+                    backgroundColor:
+                        InvenTrackStyle.orange,
+                    foregroundColor: Colors.white,
+                  ),
+                  icon: const Icon(
+                    Icons.remove_circle_outline_rounded,
+                  ),
+                  label: const Text(
+                    'Registrar Salida',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
+        ],
 
         if (inventario.isLoading) ...[
           const SizedBox(height: 20),

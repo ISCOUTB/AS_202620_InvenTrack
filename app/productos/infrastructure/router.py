@@ -1,5 +1,5 @@
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.productos.application.crear_producto import CrearProducto
 from app.productos.application.eliminar_producto import EliminarProducto
@@ -8,7 +8,7 @@ from app.productos.domain.exceptions import ProductoNoEncontrado, ProductoYaExis
 
 
 class CrearProductoRequest(BaseModel):
-    id: str
+    id: str = Field(pattern=r"^[A-Za-z0-9_-][A-Za-z0-9._-]*$")
     nombre: str
 
 
