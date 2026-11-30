@@ -4,6 +4,7 @@
 - **Fecha:** 2026-10-25
 - **Decisores:** Equipo InvenTrack
 - **Reemplaza:** Ninguno; desarrolla la decisión de [ADR-0013](0013-evaluacion-mensajeria-asincrona-vs-sincrona.md)
+- **Complementado por:** [ADR-0025](0025-limitar-el-broker-simulado-a-la-demostracion.md) para el perfil SQLite
 
 ## Contexto
 

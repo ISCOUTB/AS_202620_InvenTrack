@@ -5,6 +5,7 @@
 - **Decisores:** Equipo InvenTrack
 - **Reemplaza:** La decisión de usar memoria de [ADR-0012](0012-mantener-repositorios-en-memoria-en-el-mvp.md), [ADR-0014](0014-estrategia-de-almacenamiento-y-costo-de-reversion.md) y [ADR-0015](0015-completar-decision-de-almacenamiento-y-reversion.md) en el perfil durable. El desarrollo sin base configurada conserva los adaptadores en memoria.
 - **Complementa:** [ADR-0016](0016-integrar-eventos-de-auditoria-en-movimientos.md) y [ADR-0017](0017-idempotencia-http-en-comandos-de-inventario.md).
+- **Complementado por:** [ADR-0025](0025-limitar-el-broker-simulado-a-la-demostracion.md)
 
 ## Contexto y alternativas
 
