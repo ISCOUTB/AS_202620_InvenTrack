@@ -21,6 +21,47 @@ double contraste(Color texto, Color fondo) {
 }
 
 void main() {
+  for (final rol in ['admin', 'operador', 'lector']) {
+    testWidgets('Catálogo e inventario respetan el rol $rol', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(600, 1800);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final api = ApiService(
+        token: 'prueba',
+        baseUrl: 'http://localhost',
+        client: MockClient((request) async {
+          final Object cuerpo = switch (request.url.path) {
+            '/sesion' => {'rol': rol},
+            '/productos' => [{'id': 'SKU-1', 'nombre': 'Martillo', 'activo': true}],
+            '/health' => {'status': 'ok'},
+            _ => throw StateError('Ruta inesperada: ${request.url.path}'),
+          };
+          return http.Response(jsonEncode(cuerpo), 200);
+        }),
+      );
+      addTearDown(api.dispose);
+      await tester.pumpWidget(InvenTrackApp(apiService: api, rol: await api.rolActual()));
+      await tester.pumpAndSettle();
+
+      final escrituraCatalogo = rol == 'admin' ? findsOneWidget : findsNothing;
+      final escrituraInventario = rol == 'lector' ? findsNothing : findsOneWidget;
+      expect(find.text('Nuevo Producto'), escrituraCatalogo);
+      await tester.tap(find.text('Productos'));
+      await tester.pumpAndSettle();
+      expect(find.text('Nuevo Producto'), escrituraCatalogo);
+      expect(find.byTooltip('Eliminar o desactivar producto'), escrituraCatalogo);
+      final tarjeta = tester.widget<Dismissible>(find.byType(Dismissible));
+      expect(tarjeta.direction, rol == 'admin' ? DismissDirection.endToStart : DismissDirection.none);
+
+      await tester.tap(find.text('Inventario'));
+      await tester.pumpAndSettle();
+      expect(find.text('Consultar producto'), findsOneWidget);
+      expect(find.text('Registrar Entrada'), escrituraInventario);
+      expect(find.text('Registrar Salida'), escrituraInventario);
+    });
+  }
+
   testWidgets('Cada destino selecciona su vista y salir depende de la sesión', (tester) async {
     final servicio = ApiService(client: MockClient((request) async {
       return http.Response(request.url.path == '/productos' ? '[]' : '{"status":"ok"}', 200);
@@ -157,6 +198,11 @@ void main() {
       // Crear un producto.
       await tester.tap(find.text('Nuevo Producto'));
       await tester.pumpAndSettle();
+
+      await tester.enterText(find.widgetWithText(TextFormField, 'ID del Producto'), 'REV/1');
+      await tester.tap(find.text('Crear'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('El punto se admite'), findsOneWidget);
 
       await tester.enterText(
         find.widgetWithText(

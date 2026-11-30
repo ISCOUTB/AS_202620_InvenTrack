@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:inventrack/models/rol_sesion.dart';
 import 'package:inventrack/models/producto.dart';
 import 'package:inventrack/providers/health_provider.dart';
 import 'package:inventrack/providers/inventario_provider.dart';
@@ -239,15 +240,17 @@ class DashboardPage extends StatelessWidget {
           ),
           const SizedBox(height: 13),
 
-          _ActionTile(
-            icon: Icons.add_box_rounded,
-            color: Theme.of(context).colorScheme.primary,
-            title: 'Nuevo Producto',
-            subtitle: 'Agrega un producto al catálogo',
-            onTap: () => _crearProducto(context),
-          ),
+          if (context.watch<RolSesion>().administraCatalogo) ...[
+            _ActionTile(
+              icon: Icons.add_box_rounded,
+              color: Theme.of(context).colorScheme.primary,
+              title: 'Nuevo Producto',
+              subtitle: 'Agrega un producto al catálogo',
+              onTap: () => _crearProducto(context),
+            ),
 
-          const SizedBox(height: 11),
+            const SizedBox(height: 11),
+          ],
 
           _ActionTile(
             icon: Icons.warehouse_rounded,
@@ -274,7 +277,7 @@ class DashboardPage extends StatelessWidget {
               icon: Icons.inventory_2_outlined,
               title: 'Aún no hay productos',
               subtitle:
-                  'Agrega tu primer producto para comenzar a gestionar el inventario.',
+                  'Aquí aparecerán los productos del catálogo.',
             )
           else
             SurfacePanel(

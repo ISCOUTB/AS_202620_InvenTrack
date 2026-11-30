@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:inventrack/models/rol_sesion.dart';
 import 'package:inventrack/providers/health_provider.dart';
 import 'package:inventrack/providers/inventario_provider.dart';
 import 'package:inventrack/providers/productos_provider.dart';
@@ -114,6 +115,7 @@ class _SesionIndividualState
   final campo = TextEditingController();
 
   ApiService? servicio;
+  RolSesion rol = RolSesion.lector;
   String? error;
   bool esperando = false;
 
@@ -130,7 +132,10 @@ class _SesionIndividualState
         token: campo.text.trim(),
       );
 
-      await candidato.listarProductos();
+      final rolActual = await candidato.rolActual();
+      if (rolActual == RolSesion.demo) {
+        throw StateError('El acceso individual requiere el perfil autenticado.');
+      }
 
       if (!mounted) {
         candidato.dispose();
@@ -141,6 +146,7 @@ class _SesionIndividualState
 
       setState(() {
         servicio = candidato;
+        rol = rolActual;
       });
     } catch (_) {
       candidato?.dispose();
@@ -172,6 +178,7 @@ class _SesionIndividualState
     if (servicio != null) {
       return InvenTrackApp(
         apiService: servicio,
+        rol: rol,
         salir: () {
           servicio?.dispose();
 
@@ -268,10 +275,12 @@ class InvenTrackApp extends StatelessWidget {
   const InvenTrackApp({
     super.key,
     this.apiService,
+    this.rol,
     this.salir,
   });
 
   final ApiService? apiService;
+  final RolSesion? rol;
   final VoidCallback? salir;
 
   @override
@@ -282,6 +291,9 @@ class InvenTrackApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         Provider<ApiService>.value(value: service),
+        Provider<RolSesion>.value(
+          value: rol ?? (service.token == null ? RolSesion.demo : RolSesion.lector),
+        ),
         ChangeNotifierProvider(
           create: (_) => HealthProvider(service),
         ),

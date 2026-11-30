@@ -1,3 +1,4 @@
+import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -48,3 +49,19 @@ def test_corte_vertical_eliminar_producto_inexistente_da_404():
     response = client.delete("/productos/no-existe")
 
     assert response.status_code == 404
+
+
+@pytest.mark.parametrize("sku", ["", "   ", "REV/1", ".", "..", "A?1", "B#1"])
+def test_rechaza_id_invalido_sin_crear_producto(sku):
+    response = client.post("/productos", json={"id": sku, "nombre": "Revisión"})
+    assert response.status_code == 422
+    assert all(producto["id"] != sku for producto in client.get("/productos").json())
+
+
+def test_sku_con_puntuacion_permite_operar_desde_el_catalogo():
+    sku = "REV_1.a-2"
+    assert client.post("/productos", json={"id": sku, "nombre": "Revisión"}).status_code == 201
+    assert client.post(f"/inventario/{sku}/entradas", json={"cantidad": 2}).status_code == 200
+    assert client.post(f"/inventario/{sku}/salidas", json={"cantidad": 1}).status_code == 200
+    assert client.get(f"/inventario/{sku}").json()["cantidad"] == 1
+    assert client.delete(f"/productos/{sku}").json()["desactivado"]

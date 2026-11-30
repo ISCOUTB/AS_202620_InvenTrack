@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:inventrack/models/rol_sesion.dart';
 import 'package:inventrack/models/producto.dart';
 import 'package:inventrack/providers/productos_provider.dart';
 import 'package:inventrack/ui/inventrack_style.dart';
@@ -61,6 +62,7 @@ class _ProductosPageState extends State<ProductosPage> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<ProductosProvider>();
+    final administra = context.watch<RolSesion>().administraCatalogo;
     final productos = provider.productos;
     final filtrados = _filtrarProductos(productos);
 
@@ -245,7 +247,7 @@ class _ProductosPageState extends State<ProductosPage> {
                     ? 'No hay productos registrados'
                     : 'No encontramos resultados',
                 subtitle: productos.isEmpty
-                    ? 'Agrega tu primer producto para comenzar.'
+                    ? 'Aquí aparecerán los productos del catálogo.'
                     : 'Prueba otra búsqueda o cambia el filtro.',
               ),
 
@@ -255,8 +257,9 @@ class _ProductosPageState extends State<ProductosPage> {
                   padding: const EdgeInsets.only(bottom: 11),
                   child: _ProductoCard(
                     producto: producto,
-                    onDelete: () =>
-                        _confirmarEliminar(context, producto),
+                    onDelete: administra
+                        ? () => _confirmarEliminar(context, producto)
+                        : null,
                   ),
                 ),
               ),
@@ -265,20 +268,22 @@ class _ProductosPageState extends State<ProductosPage> {
       ),
 
       // Botón principal.
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: 'nuevo_producto',
-        backgroundColor: InvenTrackStyle.emerald,
-        foregroundColor: Colors.white,
-        elevation: 3,
-        onPressed: () => _crearProducto(context),
-        icon: const Icon(Icons.add_rounded),
-        label: const Text(
-          'Nuevo Producto',
-          style: TextStyle(
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-      ),
+      floatingActionButton: administra
+          ? FloatingActionButton.extended(
+              heroTag: 'nuevo_producto',
+              backgroundColor: InvenTrackStyle.emerald,
+              foregroundColor: Colors.white,
+              elevation: 3,
+              onPressed: () => _crearProducto(context),
+              icon: const Icon(Icons.add_rounded),
+              label: const Text(
+                'Nuevo Producto',
+                style: TextStyle(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            )
+          : null,
     );
   }
 
@@ -415,7 +420,7 @@ class _ProductoCard extends StatelessWidget {
   });
 
   final Producto producto;
-  final VoidCallback onDelete;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -425,9 +430,11 @@ class _ProductoCard extends StatelessWidget {
 
     return Dismissible(
       key: ValueKey(producto.id),
-      direction: DismissDirection.endToStart,
+      direction: onDelete == null
+          ? DismissDirection.none
+          : DismissDirection.endToStart,
       confirmDismiss: (_) async {
-        await onDeleteAsync();
+        onDelete?.call();
         return false;
       },
       background: Container(
@@ -484,21 +491,18 @@ class _ProductoCard extends StatelessWidget {
                 ],
               ),
             ),
-            IconButton(
-              tooltip: 'Eliminar o desactivar producto',
-              onPressed: onDelete,
-              icon: Icon(
-                Icons.delete_outline_rounded,
-                color: context.muted,
+            if (onDelete != null)
+              IconButton(
+                tooltip: 'Eliminar o desactivar producto',
+                onPressed: onDelete,
+                icon: Icon(
+                  Icons.delete_outline_rounded,
+                  color: context.muted,
+                ),
               ),
-            ),
           ],
         ),
       ),
     );
-  }
-
-  Future<void> onDeleteAsync() async {
-    onDelete();
   }
 }

@@ -342,11 +342,11 @@ la respuesta están en [`evidencia-seguridad-s13.md`](docs/evidencia-seguridad-s
 ```text
 .github/
 └── workflows/
-    ├── test.yml                 # Pruebas, contrato y build de la imagen
-    └── deploy.yml               # Despliegue de la imagen
+    ├── test.yml                 # Flutter, pytest, trazabilidad, OpenAPI, SonarCloud y pip-audit
+    └── deploy.yml               # Flujo manual histórico de Azure con el job deshabilitado
 Dockerfile                       # Imagen reproducible de producción (no-root user)
 deploy/
-└── compose.lab.yaml             # Compose para el servidor Dokploy institucional
+└── compose.lab.yaml             # Dokploy construye la imagen con el Dockerfile y ejecuta la API
 infra/                           # Prototipo histórico Terraform (Azure, descartado por C5)
 c4-actual/                       # Modelo C4 vigente reconstruido desde el código
 ├── README.md
