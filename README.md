@@ -15,7 +15,7 @@ El equipo implementó la conciliación por SKU al cierre de turno. En el ensayo,
 
 En Flutter, **Gestión → Cierre de turno** permite tomar el corte y comparar un CSV con cabecera `sku,cantidad`. En la verificación de S16 pasaron 49 pruebas Python y 10 pruebas Flutter. Las comprobaciones posteriores están en el [registro de verificación](docs/verificacion-final.md#comprobaciones-del-27-de-noviembre-de-2026). En Dokploy, se obtuvo 200 en `/health` y 401 en las rutas de Gestión sin credencial. El equipo confirmó el acceso autenticado a Gestión desde Flutter, la entrega del aviso por SMTP y la restauración de una copia en su PC. [Evidencia de S16](docs/verificacion-final.md) · [commits y CI de la entrega](docs/verificacion-final.md#revisiones-de-la-entrega).
 
-La aplicación final es el cliente **Android**. El equipo conserva la configuración de Windows exclusivamente para pruebas locales. [Ejecución en Android](frontend/README.md) · [Correcciones y evidencia](correcciones.md#retroalimentación-del-cierre).
+La aplicación final está dirigida a **Android**. Para el ensayo de inventario, el equipo ejecutó el cliente de pruebas en Windows contra la API de Dokploy. Las seis capturas muestran el alta del producto, los movimientos, el rechazo por stock insuficiente, el historial y la conciliación del turno. [Capturas del recorrido](docs/verificacion-final.md#capturas-de-la-aplicación) · [Ejecución en Android](frontend/README.md) · [Matriz de correcciones](correcciones.md#retroalimentación-del-cierre).
 
 ## Ejecutar el perfil durable
 
@@ -44,7 +44,7 @@ Para el cliente autenticado, desde `frontend/` ejecutar `flutter run --dart-defi
 * **Contrato de API:** OpenAPI v1 versionado y validado automáticamente contra la implementación FastAPI ([ADR-0004](docs/adr/0004-contrato-api-versionado-openapi.md)).
 * **Mensajería asíncrona:** La demo publica eventos en un broker en memoria con reintentos y DLQ. En Dokploy, SQLite confirma el movimiento y su auditoría en una transacción. El correo de stock bajo usa una cola persistente ([ADR-0013](docs/adr/0013-evaluacion-mensajeria-asincrona-vs-sincrona.md), [ADR-0016](docs/adr/0016-integrar-eventos-de-auditoria-en-movimientos.md)).
 * **Despliegue institucional.** Dokploy construye la imagen de la API mediante [Compose](deploy/compose.lab.yaml) y monta el volumen SQLite.
-* **CI y cobertura:** GitHub Actions ejecuta la suite completa con `pytest-cov`, genera `coverage.xml`, ejecuta el análisis SonarCloud y valida explícitamente el contrato OpenAPI. En S16 se ejecutaron 49 pruebas Python y 10 pruebas Flutter. El registro adjunto de un run previo mostró 48 pruebas aprobadas y el contrato OpenAPI fallando por el esquema `ValidationError`; el contrato se alineó con el esquema generado y el problema quedó corregido.
+* **CI y cobertura.** En `afd88d2` pasaron los trabajos de backend, Flutter y auditoría de dependencias. El pipeline validó el contrato OpenAPI y SonarCloud registró el Quality Gate en `OK`. [Ejecución y análisis por revisión](docs/verificacion-final.md#integración-continua-y-quality-gate).
 * **Transparencia en Uso de IA:** Prompts, decisiones aceptadas, correcciones y rechazos por criterio técnico ([Registro de IA](docs/ia.md)).
 
 ---

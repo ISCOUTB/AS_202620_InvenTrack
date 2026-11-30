@@ -46,7 +46,17 @@ flutter run -d emulator-5554 --dart-define=INVENTRACK_AUTH=true --dart-define=IN
 >
 > **Conexión desde móvil:** En el emulador Android, `10.0.2.2` apunta al `localhost` de la máquina anfitriona. En un teléfono conectado por USB, `adb reverse tcp:8000 tcp:8000` permite usar `http://localhost:8000` con la API local.
 
-Para una prueba de escritorio con la demo local, ejecuta `flutter run -d windows` desde `frontend/`.
+### Reproducir el ensayo de Windows contra Dokploy
+
+Desde `frontend/`, ejecuta el mismo comando que se usó para obtener las capturas e introduce la credencial individual en la pantalla de acceso. La API se ejecuta en Dokploy, por lo que basta con iniciar el cliente.
+
+```powershell
+flutter run -d windows --dart-define=INVENTRACK_AUTH=true --dart-define=INVENTRACK_API_URL=https://inventrack.iscoutb.dev
+```
+
+En el ensayo de `PROD-001`, el historial mostró una entrada de 16 unidades y dos salidas de 5. Con 6 disponibles, la aplicación rechazó una salida de 10. [Capturas de inventario y cierre de turno](../docs/verificacion-final.md#capturas-de-la-aplicación).
+
+Para probar la demo con la API local en el puerto 8000, ejecuta `flutter run -d windows`.
 
 ---
 

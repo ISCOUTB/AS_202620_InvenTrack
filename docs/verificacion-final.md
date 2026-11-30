@@ -2,6 +2,8 @@
 
 ## Capturas de la aplicación
 
+El equipo obtuvo estas seis capturas con el cliente Flutter de pruebas en Windows, autenticado contra `https://inventrack.iscoutb.dev`. El historial identifica a `demo-s16` como actor de los movimientos. [Comando usado en el ensayo](../frontend/README.md#reproducir-el-ensayo-de-windows-contra-dokploy).
+
 | Alta del producto | Entrada de inventario |
 |---|---|
 | ![La aplicación confirma la creación de Tornillo M8](evidencias/inventario/alta-producto.png) | ![Entrada de 16 unidades de PROD-001 con saldo final de 16](evidencias/inventario/entrada.png) |
@@ -78,6 +80,7 @@ El [workflow](../.github/workflows/test.yml) ejecuta el scanner y espera el gate
 | S15 · b36f889 | [43789460138](https://github.com/ISCOUTB/AS_202620_InvenTrack/actions/runs/43789460138) | [OK](https://sonarcloud.io/api/qualitygates/project_status?analysisId=20a21c0a-aa2c-4e02-ba82-c7ec1a0a141a) |
 | Revisión evaluada · 95baaf0 | [44051745711](https://github.com/ISCOUTB/AS_202620_InvenTrack/actions/runs/44051745711) | [OK](https://sonarcloud.io/api/qualitygates/project_status?analysisId=6bb24866-c09b-4f9f-ba0f-7f369075f821) |
 | S16 · 1e3e632 (revisión verificada) | [45102554695](https://github.com/ISCOUTB/AS_202620_InvenTrack/actions/runs/45102554695) | [OK](https://sonarcloud.io/api/qualitygates/project_status?analysisId=4a492c1a-f085-426f-bfc1-be15038b7de7) |
+| Cierre con las seis capturas · [afd88d2](https://github.com/ISCOUTB/AS_202620_InvenTrack/commit/afd88d2721cf513cb89b4f96c4124678565e1e70) | [46327447680](https://github.com/ISCOUTB/AS_202620_InvenTrack/actions/runs/46327447680) · backend, Flutter y auditoría de dependencias aprobados | [Quality Gate OK](https://sonarcloud.io/api/qualitygates/project_status?analysisId=6cea97a5-8ab2-48e7-987f-d89fb2778cd4) · [check asociado al SHA](https://github.com/ISCOUTB/AS_202620_InvenTrack/runs/141549674628) |
 
 En la revisión S16 indicada pasaron los jobs de pruebas del backend, Flutter y auditoría de dependencias, además del análisis de SonarCloud. Los permisos de rama y la autoría individual del equipo requieren verificación en GitHub y por el docente. Las reescrituras históricas de ADR constan en [ADR-0009](adr/0009-consolidacion-inmutabilidad-adrs-previos.md). Los commits posteriores identificados en ADR-0012 (`ab80c28`) y ADR-0016 (`1269ffb`) corresponden a ratificación de estado ("Pendiente" a "Aceptado") y adición de detalles de observabilidad/deduplicación realizados el mismo día de su creación (25 de octubre), sin alteraciones de diseño sustantivas. Las decisiones nuevas se agregan estrictamente como sucesoras. [Evaluación original](https://github.com/ISCOUTB/AS_202620_feedback/blob/master/revisiones/2026-2/AS_202620_InvenTrack/evaluacion-s13-s14-s15-2026-11-17.md) · [contrato del curso](https://github.com/ISCOUTB/AS_202620_feedback/blob/master/CONTRATO.md).
 

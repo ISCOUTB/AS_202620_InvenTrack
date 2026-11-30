@@ -45,3 +45,4 @@ flowchart TB
 ## Estado verificable desde el repositorio
 
 - La sonda institucional obtuvo 200 en `/health` y 401 sin credencial en `/sesion`. [Resultados](../docs/verificacion-final.md#verificación-pública-y-colaboración).
+- El cliente de pruebas en Windows se conectó por HTTPS a la API de Dokploy para registrar movimientos y conciliar un cierre. [Evidencia del recorrido](../docs/verificacion-final.md#capturas-de-la-aplicación).
