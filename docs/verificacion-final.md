@@ -1,20 +1,18 @@
 # Verificación técnica de InvenTrack
 
-## Capturas de la aplicación de pruebas en Windows
+## Capturas de la aplicación
 
-El cliente Flutter se ejecutó en Windows con autenticación individual y la API configurada en `https://inventrack.iscoutb.dev`. Las imágenes son fotogramas de `Video Project 5.mp4`; los tiempos indican dónde se ve cada resultado.
-
-| Alta del producto · 00:50 | Entrada de inventario · 01:21 |
+| Alta del producto | Entrada de inventario |
 |---|---|
-| ![La aplicación confirma la creación de Tornillo M8](evidencias/inventario-windows/alta-producto.png) | ![Entrada de 16 unidades de PROD-001 con saldo final de 16](evidencias/inventario-windows/entrada.png) |
+| ![La aplicación confirma la creación de Tornillo M8](evidencias/inventario/alta-producto.png) | ![Entrada de 16 unidades de PROD-001 con saldo final de 16](evidencias/inventario/entrada.png) |
 
-| Stock bajo · 01:48 | Salida rechazada · 01:57 |
+| Stock bajo | Salida rechazada |
 |---|---|
-| ![Aviso de stock bajo con 6 unidades disponibles tras la segunda salida de 5](evidencias/inventario-windows/stock-bajo.png) | ![La aplicación rechaza la salida de 10 unidades de PROD-001 porque quedan 6](evidencias/inventario-windows/salida-rechazada.png) |
+| ![Aviso de stock bajo con 6 unidades disponibles tras la segunda salida de 5](evidencias/inventario/stock-bajo.png) | ![La aplicación rechaza la salida de 10 unidades de PROD-001 porque quedan 6](evidencias/inventario/salida-rechazada.png) |
 
-| Historial del producto · 02:23 | Conciliación del cierre · 02:57 |
+| Historial del producto | Conciliación del cierre |
 |---|---|
-| ![Historial de PROD-001 con una entrada de 16 y dos salidas de 5, registradas por demo-s16](evidencias/inventario-windows/historial.png) | ![El cierre detecta el SKU A1 sin contar y una diferencia de +2 en PROD-001, con 6 unidades esperadas y 8 contadas](evidencias/inventario-windows/conciliacion.png) |
+| ![Historial de PROD-001 con una entrada de 16 y dos salidas de 5, registradas por demo-s16](evidencias/inventario/historial.png) | ![El cierre detecta el SKU A1 sin contar y una diferencia de +2 en PROD-001, con 6 unidades esperadas y 8 contadas](evidencias/inventario/conciliacion.png) |
 
 ## Comprobaciones del 27 de noviembre de 2026
 
