@@ -1,5 +1,19 @@
 # Verificación técnica de InvenTrack
 
+## Capturas de la aplicación
+
+| Alta del producto | Entrada de inventario |
+|---|---|
+| ![La aplicación confirma la creación de Tornillo M8](evidencias/inventario/alta-producto.png) | ![Entrada de 16 unidades de PROD-001 con saldo final de 16](evidencias/inventario/entrada.png) |
+
+| Stock bajo | Salida rechazada |
+|---|---|
+| ![Aviso de stock bajo con 6 unidades disponibles tras la segunda salida de 5](evidencias/inventario/stock-bajo.png) | ![La aplicación rechaza la salida de 10 unidades de PROD-001 porque quedan 6](evidencias/inventario/salida-rechazada.png) |
+
+| Historial del producto | Conciliación del cierre |
+|---|---|
+| ![Historial de PROD-001 con una entrada de 16 y dos salidas de 5, registradas por demo-s16](evidencias/inventario/historial.png) | ![El cierre detecta el SKU A1 sin contar y una diferencia de +2 en PROD-001, con 6 unidades esperadas y 8 contadas](evidencias/inventario/conciliacion.png) |
+
 ## Comprobaciones del 27 de noviembre de 2026
 
 **Inventario por HTTP en dos revisiones.** En Windows y Python 3.11.9 se extrajeron el código y las pruebas de cada SHA con `git archive`. Para cada revisión se inició Uvicorn en loopback con una base SQLite temporal y una credencial de ensayo. Cada corrida creó su propio producto, cargó 40 unidades, lanzó 50 ventas de una unidad, repitió una venta con su clave y midió 40 lecturas. [Escenario y aserciones](../tests/inventario/test_escenarios_calidad.py) · [Configuración para repetirlo](#escenarios-de-negocio).
