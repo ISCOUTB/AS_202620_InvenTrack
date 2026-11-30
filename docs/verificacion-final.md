@@ -1,5 +1,21 @@
 # Verificación técnica de InvenTrack
 
+## Capturas de la aplicación de pruebas en Windows
+
+El cliente Flutter se ejecutó en Windows con autenticación individual y la API configurada en `https://inventrack.iscoutb.dev`. Las imágenes son fotogramas de `Video Project 5.mp4`; los tiempos indican dónde se ve cada resultado.
+
+| Alta del producto · 00:50 | Entrada de inventario · 01:21 |
+|---|---|
+| ![La aplicación confirma la creación de Tornillo M8](evidencias/inventario-windows/alta-producto.png) | ![Entrada de 16 unidades de PROD-001 con saldo final de 16](evidencias/inventario-windows/entrada.png) |
+
+| Stock bajo · 01:48 | Salida rechazada · 01:57 |
+|---|---|
+| ![Aviso de stock bajo con 6 unidades disponibles tras la segunda salida de 5](evidencias/inventario-windows/stock-bajo.png) | ![La aplicación rechaza la salida de 10 unidades de PROD-001 porque quedan 6](evidencias/inventario-windows/salida-rechazada.png) |
+
+| Historial del producto · 02:23 | Conciliación del cierre · 02:57 |
+|---|---|
+| ![Historial de PROD-001 con una entrada de 16 y dos salidas de 5, registradas por demo-s16](evidencias/inventario-windows/historial.png) | ![El cierre detecta el SKU A1 sin contar y una diferencia de +2 en PROD-001, con 6 unidades esperadas y 8 contadas](evidencias/inventario-windows/conciliacion.png) |
+
 ## Comprobaciones del 27 de noviembre de 2026
 
 **Inventario por HTTP en dos revisiones.** En Windows y Python 3.11.9 se extrajeron el código y las pruebas de cada SHA con `git archive`. Para cada revisión se inició Uvicorn en loopback con una base SQLite temporal y una credencial de ensayo. Cada corrida creó su propio producto, cargó 40 unidades, lanzó 50 ventas de una unidad, repitió una venta con su clave y midió 40 lecturas. [Escenario y aserciones](../tests/inventario/test_escenarios_calidad.py) · [Configuración para repetirlo](#escenarios-de-negocio).
